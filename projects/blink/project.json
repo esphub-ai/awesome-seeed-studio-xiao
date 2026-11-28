@@ -8,5 +8,9 @@
     "seeed-studio/xiao-esp32-s3-sense",
     "seeed-studio/xiao-esp32-s3-wio-sx1262-kit"
   ],
-  "upstream": "https://github.com/arduino/arduino-examples/blob/50b66a3ce1e4e5e69cd96d3af5ca41a3383b311a/examples/01.Basics/Blink/Blink.ino"
+  "upstream": "https://github.com/arduino/arduino-examples/blob/50b66a3ce1e4e5e69cd96d3af5ca41a3383b311a/examples/01.Basics/Blink/Blink.ino",
+  "tags": [
+    "example"
+  ],
+  "author_id": "esphub"
 }
