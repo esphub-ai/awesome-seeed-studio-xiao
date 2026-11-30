@@ -11,6 +11,9 @@ export const supportedBoards = new Set([
   "seeed-studio/xiao-esp32-s3-plus",
   "seeed-studio/xiao-esp32-s3-sense",
   "seeed-studio/xiao-esp32-s3-wio-sx1262-kit",
+  "seeed-studio/xiao-esp32-c3",
+  "seeed-studio/xiao-esp32-c5",
+  "seeed-studio/xiao-esp32-c6",
 ]);
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
