@@ -11,12 +11,12 @@ EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32-S3** ser
 | `seeed-studio/xiao-esp32-s3-sense` | Seeed Studio XIAO ESP32-S3 Sense | `esp32s3` | 8 MB (Quad) | Octal |
 | `seeed-studio/xiao-esp32-s3-wio-sx1262-kit` | Seeed Studio XIAO ESP32-S3 & Wio-SX1262 Kit | `esp32s3` | 8 MB (Quad) | Octal |
 
-## Projects (0)
+## Projects (1)
 
-No native ESP-IDF projects yet. Arduino and UiFlow example ports are not carried in this repository; projects added here are native ESP-IDF apps that pull upstream code through FetchContent with minimal patches.
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
+| [xiao-sense-esp-claw](projects/xiao-sense-esp-claw) | ESP-Claw Edge Agent | XIAO ESP32-S3 Sense | `5f8a5460-42b7-426f-8933-a3b26031b78f` |
 
 ## Local Validation & Build
 
