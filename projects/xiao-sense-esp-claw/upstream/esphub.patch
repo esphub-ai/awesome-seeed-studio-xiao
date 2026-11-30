@@ -44,11 +44,9 @@
  project(edge_agent VERSION 0.1.0)
 --- a/application/edge_agent/main/CMakeLists.txt
 +++ b/application/edge_agent/main/CMakeLists.txt
-@@ -1,4 +1,6 @@
- idf_component_register(
+@@ -2,3 +2,4 @@
      SRC_DIRS "."
      INCLUDE_DIRS "."
-+    PRIV_REQUIRES eh_agent cmd_wifi gen_bmgr_codes
  )
 +set_source_files_properties(main.c PROPERTIES COMPILE_DEFINITIONS app_main=edge_agent_main)
 --- a/application/edge_agent/main/main.c
