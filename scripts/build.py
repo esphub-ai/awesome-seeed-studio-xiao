@@ -157,9 +157,13 @@ def build_partitions(
         seen = set(reserved)
         for entry in custom_layout.get("partitions", []):
             label = entry["label"]
-            if not isinstance(label, str) or not PARTITION_LABEL_RE.match(label) or label in seen:
+            if not isinstance(label, str) or not PARTITION_LABEL_RE.fullmatch(label) or label in seen:
                 raise ValueError(f"Invalid or duplicate custom partition label: {label!r}")
             seen.add(label)
+            if entry.get("type", 1) not in ("data", 1):
+                raise ValueError(f"Custom partition {label!r} must be a data partition")
+            if not isinstance(entry.get("image", False), bool):
+                raise ValueError(f"Custom partition {label!r} image must be a boolean")
             size = entry["size"]
             if not isinstance(size, int) or size < 4096 or size % 4096:
                 raise ValueError(f"Custom partition {label!r} size must be a positive multiple of 4096")
@@ -297,20 +301,20 @@ def build_project(
         board["flash_mb"], app_size_bytes, custom_layout, work
     )
     app_project = work / "project"
-    native = project_dir / "upstream"
-    if (native / "CMakeLists.txt").is_file():
+    native_source = project_dir / "upstream"
+    is_native_build = (native_source / "CMakeLists.txt").is_file()
+    if is_native_build:
         subprocess.run(
-            ["cmake", "-S", str(native), "-B", str(work / "prepare"),
-             f"-DESPHUB_WORK_DIR={work}", f"-DEH_SDK_TAG={sdk_tag}",
-             ],
+            ["cmake", "-S", str(native_source), "-B", str(work / "prepare"),
+             f"-DESPHUB_WORK_DIR={work}"],
             check=True,
         )
         app_project = app_project.resolve(strict=True)
     else:
         shutil.copytree(COMMON_APP, app_project)
 
-    sdkconfig_defaults = app_project / ("esphub.defaults" if native.is_dir() else "sdkconfig.defaults")
-    if native.is_dir():
+    sdkconfig_defaults = app_project / ("esphub.defaults" if is_native_build else "sdkconfig.defaults")
+    if is_native_build:
         shutil.copyfile(COMMON_APP / "sdkconfig.defaults", sdkconfig_defaults)
     with sdkconfig_defaults.open("a", encoding="utf-8") as defaults:
         project_defaults = project_dir / "sdkconfig.defaults"

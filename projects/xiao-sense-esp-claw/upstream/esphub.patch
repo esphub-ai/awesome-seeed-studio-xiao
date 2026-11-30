@@ -1,3 +1,12 @@
+--- a/components/lua_modules/lua_module_mqtt/idf_component.yml
++++ b/components/lua_modules/lua_module_mqtt/idf_component.yml
+@@ -1,2 +1,5 @@
+ dependencies:
+-  espressif/mqtt: "^1.1.0"
++  espressif/mqtt:
++    version: "^1.1.0"
++    rules:
++      - if: "idf_version >=6.0"
 --- a/application/edge_agent/CMakeLists.txt
 +++ b/application/edge_agent/CMakeLists.txt
 @@ -1,7 +1,10 @@
@@ -18,7 +27,7 @@
  idf_component_register(
      SRC_DIRS "."
      INCLUDE_DIRS "."
-+    PRIV_REQUIRES eh_agent
++    PRIV_REQUIRES eh_agent cmd_wifi gen_bmgr_codes
  )
 +set_source_files_properties(main.c PROPERTIES COMPILE_DEFINITIONS app_main=edge_agent_main)
 --- a/application/edge_agent/main/main.c
@@ -37,7 +46,7 @@
          return err;
 +    }
 +
-+    if (config->wifi_ssid[0] && eh_wifi_add(config->wifi_ssid, config->wifi_password) != ESP_OK) {
++    if (config->wifi_ssid[0] && eh_wifi_add(config->wifi_ssid, config->wifi_password, false) != ESP_OK) {
 +        ESP_LOGW(TAG, "Could not share the saved Wi-Fi network with EspHub");
      }
  

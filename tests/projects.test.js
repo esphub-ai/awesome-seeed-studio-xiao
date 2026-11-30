@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import {
   syncProjectMetadata,
   validateReleaseBuild,
 } from "../scripts/publish.mjs";
-import { detectImageContentType, supportedBoards, validateRepo } from "../scripts/validate.mjs";
+import { boardTailSize, detectImageContentType, loadPartitionsConfig, supportedBoards, validateRepo } from "../scripts/validate.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -50,7 +50,6 @@ function makeFakeWebp(payload = "demo") {
 test("repository passes full manifest and entrypoint validation", async () => {
   const { sdk, projects } = await validateRepo();
   assert.match(sdk.tag, /^v\d+\.\d+\.\d+/);
-  // No native ESP-IDF projects yet; Arduino ports are intentionally not carried.
   const expectedSlugs = ["xiao-sense-esp-claw"];
   assert.deepEqual(
     projects.map((p) => p.slug),
@@ -62,6 +61,37 @@ test("repository passes full manifest and entrypoint validation", async () => {
       assert.ok(supportedBoards.has(b), `unexpected board ${b}`);
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
+  }
+});
+
+test("custom tail layouts must fit the smallest supported flash", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "esphub-tail-"));
+  const layout = {
+    app_slot_size: 0x3c0000,
+    partitions: [
+      { label: "system", subtype: "fat", size: 0x200000, image: true },
+      { label: "storage", subtype: "fat", size: 0x20000 },
+    ],
+  };
+  const board = "seeed-studio/xiao-esp32-s3-sense";
+  try {
+    const saveLayout = () => writeFile(join(dir, "partitions.json"), JSON.stringify(layout));
+    await saveLayout();
+    assert.equal(boardTailSize(board), 0x5e0000);
+    const effective = await loadPartitionsConfig("example", dir, boardTailSize(board));
+    assert.equal(effective.partitions[0].subtype, 0x81);
+    assert.equal(effective.partitions[0].image, true);
+
+    layout.partitions[1].size += 4096;
+    await saveLayout();
+    await assert.rejects(loadPartitionsConfig("example", dir, boardTailSize(board)), /exceeds board mutable tail/);
+    await loadPartitionsConfig("example", dir, boardTailSize("seeed-studio/xiao-esp32-s3-plus"));
+
+    layout.partitions[1].label = "launcher_a";
+    await saveLayout();
+    await assert.rejects(loadPartitionsConfig("example", dir, boardTailSize(board)), /reserved partition label/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });
 
@@ -306,6 +336,14 @@ test("syncProjectMetadata and publishReleaseDir exercise EspHub /v1 publish flow
       const uploaded = staged.get(parsed.app.upload_id);
       assert.ok(uploaded);
       assert.equal(sha256(uploaded.bytes), parsed.app.sha256);
+      for (const part of parsed.partitions || []) {
+        if (part.upload_id) {
+          const image = staged.get(part.upload_id);
+          assert.equal(image.contentType, "application/octet-stream");
+          assert.equal(image.bytes.length, part.image_size);
+          assert.equal(sha256(image.bytes), part.sha256);
+        }
+      }
       res.statusCode = 201;
       res.end(
         JSON.stringify({
@@ -313,6 +351,8 @@ test("syncProjectMetadata and publishReleaseDir exercise EspHub /v1 publish flow
           board_id: parsed.board_id,
           version: parsed.version,
           promoted: parsed.promote,
+          app_slot_size: parsed.app_slot_size,
+          partitions: parsed.partitions,
         }),
       );
       return;
@@ -401,6 +441,31 @@ test("syncProjectMetadata and publishReleaseDir exercise EspHub /v1 publish flow
     assert.equal(release.status, 201);
     assert.equal(release.body.version, "0.1.0");
     assert.equal(release.body.promoted, true);
+
+    const partImage = Buffer.alloc(4096, 0xA5);
+    await mkdir(join(distDir, "partitions"));
+    await writeFile(join(distDir, "partitions", "system.bin"), partImage);
+    const custom = JSON.parse(await readFile(join(distDir, "build.json"), "utf8"));
+    Object.assign(custom, {
+      version: "0.2.0",
+      app_slot_size: 0x3c0000,
+      partitions: [
+        { label: "system", type: 1, subtype: 0x81, size: 0x200000,
+          file: "partitions/system.bin", sha256: sha256(partImage), image_size: partImage.length },
+        { label: "storage", type: 1, subtype: 0x81, size: 0x20000 },
+      ],
+    });
+    await writeFile(join(distDir, "build.json"), JSON.stringify(custom));
+    const customRelease = await publishReleaseDir({ dir: distDir, apiUrl, apiKey: "ak_test_personal_key" });
+    assert.equal(customRelease.body.app_slot_size, 0x3c0000);
+    assert.ok(customRelease.body.partitions[0].upload_id);
+    assert.equal(customRelease.body.partitions[1].upload_id, undefined);
+
+    custom.partitions[1].size += 4096;
+    assert.throws(
+      () => validateReleaseBuild(custom, appBytes, new Map([["system", partImage]])),
+      /exceeds board mutable tail/,
+    );
 
     const tmpRepo = join(work, "repo");
     await mkdir(join(tmpRepo, "projects", "demo"), { recursive: true });

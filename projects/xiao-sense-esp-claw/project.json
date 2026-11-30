@@ -4,6 +4,10 @@
   "description": "Espressif’s ESP-Claw edge agent for XIAO ESP32-S3 Sense, with local setup, camera and microphone support.",
   "boards": ["seeed-studio/xiao-esp32-s3-sense"],
   "upstream": "https://github.com/espressif/esp-claw/tree/50072775cfa20d7ce25a9b27591d9d7c8b9dbab5/application/edge_agent",
+  "images": [
+    {"file": "images/cover.png", "is_cover": true},
+    {"file": "images/setup-messaging.png"}
+  ],
   "tags": ["camera", "interactive"],
   "author_id": "espressif"
 }
