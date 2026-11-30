@@ -1,0 +1,3 @@
+dependencies:
+  gateway:
+    path: "${EH_PROJECT_DIR}/gateway"

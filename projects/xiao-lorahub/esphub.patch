@@ -1,0 +1,146 @@
+diff --git a/lorahub/main/display.h b/lorahub/main/display.h
+index dc17168..dfafe8d 100644
+--- a/lorahub/main/display.h
++++ b/lorahub/main/display.h
+@@ -75,6 +75,7 @@ typedef struct
+ /* -------------------------------------------------------------------------- */
+ /* --- PUBLIC FUNCTIONS PROTOTYPES ------------------------------------------ */
+
++#ifdef CONFIG_GATEWAY_DISPLAY
+ void display_init( void );
+
+ void display_refresh( void );
+@@ -91,6 +92,17 @@ void display_update_last_rx_packet( const display_last_rx_packet_t* last_pkt );
+
+ void display_update_error( const display_error_t* error );
+
++#else
++static inline void display_init( void ) {}
++static inline void display_refresh( void ) {}
++static inline void display_update_status( display_status_t status ) { (void) status; }
++static inline void display_update_statistics( const display_stats_t* stats ) { (void) stats; }
++static inline void display_update_last_rx_packet( const display_last_rx_packet_t* packet ) { (void) packet; }
++static inline void display_update_connection_info( const display_connection_info_t* info ) { (void) info; }
++static inline void display_update_channel_config( const display_channel_conf_t* config ) { (void) config; }
++static inline void display_update_error( const display_error_t* error ) { (void) error; }
++#endif
++
+ #endif  // _PKTFWD_DISPLAY_H
+
+ /* --- EOF ------------------------------------------------------------------ */
+\ No newline at end of file
+diff --git a/lorahub/main/http_server.c b/lorahub/main/http_server.c
+index 9f9d3a9..2625e1b 100644
+--- a/lorahub/main/http_server.c
++++ b/lorahub/main/http_server.c
+@@ -17,9 +17,11 @@ License: Revised BSD License, see LICENSE.TXT file include in the project
+
+ #include <stdint.h>  /* C99 types */
+ #include <stdbool.h> /* bool type */
++#include <stdlib.h>
+ #include <string.h>
+
+ #include <esp_log.h>
++#include <esp_system.h>
+
+ #include <esp_http_server.h>
+
+@@ -616,7 +618,7 @@ static esp_err_t set_config_post_handler( httpd_req_t* req )
+     }
+
+     ESP_LOGI( TAG_WEB, "%s: req->uri=%s", __FUNCTION__, req->uri );
+-    ESP_LOGI( TAG_WEB, "%s: content length %d (max:%d)", __FUNCTION__, req->content_len, recv_buffer_size );
++    ESP_LOGI( TAG_WEB, "%s: content length %d (max:%zu)", __FUNCTION__, req->content_len, recv_buffer_size );
+
+     /* Get the HTTP request data */
+     int total_len = req->content_len;
+@@ -648,7 +650,7 @@ static esp_err_t set_config_post_handler( httpd_req_t* req )
+         ESP_LOGI( TAG_WEB, "%s: converting web form data to json string", __FUNCTION__ );
+         if( web_form_to_json( post_content_json, sizeof( post_content_json ), recv_buffer_ptr ) == 0 )
+         {
+-            ESP_LOGI( TAG_WEB, "%s: content length %d (max:%d)", __FUNCTION__, strlen( post_content_json ),
++            ESP_LOGI( TAG_WEB, "%s: content length %d (max:%zu)", __FUNCTION__, ( int ) strlen( post_content_json ),
+                       sizeof( post_content_json ) );
+             ESP_LOGI( TAG_WEB, "%s: content %s", __FUNCTION__, post_content_json );
+         }
+diff --git a/lorahub/main/main.c b/lorahub/main/main.c
+index 64e8f86..5d245ad 100644
+--- a/lorahub/main/main.c
++++ b/lorahub/main/main.c
+@@ -29,6 +29,7 @@ License: Revised BSD License, see LICENSE.TXT file include in the project
+ #include <freertos/task.h>
+
+ #include <esp_log.h>
++#include <esp_system.h>
+ #include <esp_pthread.h>
+ #include <driver/gpio.h>
+ #include <driver/temperature_sensor.h>
+diff --git a/lorahub/main/wifi.c b/lorahub/main/wifi.c
+index 04fe7ee..c97e7cf 100644
+--- a/lorahub/main/wifi.c
++++ b/lorahub/main/wifi.c
+@@ -31,6 +31,7 @@ License: Revised BSD License, see LICENSE.TXT file include in the project
+ #include "qrcode.h"
+ #endif  // CONFIG_WIFI_PROV_OVER_BLE
+
++#include "eh_agent.h"
+ #include "wifi.h"
+
+ /* -------------------------------------------------------------------------- */
+@@ -145,6 +146,22 @@ static void event_handler( void* arg, esp_event_base_t event_base, int32_t event
+         xEventGroupSetBits( wifi_event_group, WIFI_CONNECTED_BIT );
+     }
+ #if CONFIG_WIFI_PROV_OVER_BLE
++    else if( event_base == WIFI_PROV_EVENT && event_id == WIFI_PROV_CRED_SUCCESS )
++    {
++        wifi_config_t config = { 0 };
++        if( esp_wifi_get_config( WIFI_IF_STA, &config ) == ESP_OK )
++        {
++            char ssid[sizeof( config.sta.ssid ) + 1] = { 0 };
++            char password[sizeof( config.sta.password ) + 1] = { 0 };
++            memcpy( ssid, config.sta.ssid, sizeof( config.sta.ssid ) );
++            memcpy( password, config.sta.password, sizeof( config.sta.password ) );
++            esp_err_t err = eh_wifi_add( ssid, password, false );
++            if( err != ESP_OK )
++            {
++                ESP_LOGW( TAG_WIFI, "Could not sync provisioned Wi-Fi network: %s", esp_err_to_name( err ) );
++            }
++        }
++    }
+     else if( event_base == PROTOCOMM_TRANSPORT_BLE_EVENT )
+     {
+         switch( event_id )
+@@ -272,7 +289,7 @@ int wifi_sta_init( bool reset_provisioning )
+
+     /* Create loop to received WiFi / TCP/IP events */
+     err = esp_event_loop_create_default( );
+-    if( err != ESP_OK )
++    if( err != ESP_OK && err != ESP_ERR_INVALID_STATE )
+     {
+         ESP_LOGE( TAG_WIFI, "ERROR: esp_event_loop_create_default failed with %s\n", esp_err_to_name( err ) );
+         return -1;
+@@ -331,6 +348,24 @@ int wifi_sta_init( bool reset_provisioning )
+             return -1;
+         }
+     }
++    /* The upstream station stores one network. Seed it on first boot, while
++     * preserving both a configured station and an explicit BLE reset. */
++    if( !provisioned && !reset_provisioning )
++    {
++        eh_wifi_config_t saved = { 0 };
++        if( eh_wifi_list( &saved, 1 ) > 0 )
++        {
++            wifi_config_t station = { 0 };
++            memcpy( station.sta.ssid, saved.ssid, strnlen( saved.ssid, sizeof( station.sta.ssid ) ) );
++            memcpy( station.sta.password, saved.password,
++                    strnlen( saved.password, sizeof( station.sta.password ) ) );
++            ESP_ERROR_CHECK( esp_wifi_set_mode( WIFI_MODE_STA ) );
++            ESP_ERROR_CHECK( esp_wifi_set_config( WIFI_IF_STA, &station ) );
++            memset( &station, 0, sizeof( station ) );
++            provisioned = true;
++        }
++        memset( &saved, 0, sizeof( saved ) );
++    }
+     /* If device is not yet provisioned start provisioning service */
+     if( !provisioned )
+     {
