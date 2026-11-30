@@ -1,0 +1,275 @@
+Adding SPI flash device
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x155c
+load:0x403cbf10,len:0xc84
+load:0x403ce710,len:0x2fa4
+entry 0x403cbf1a
+I (1) boot: ESP-IDF v5.5.4 2nd stage bootloader
+I (1) boot: compile time Nov 30 2026 20:28:57
+I (19) boot: chip revision: v0.3
+I (19) boot: efuse block revision: v1.3
+I (21) boot.esp32c3: SPI Speed      : 80MHz
+I (21) boot.esp32c3: SPI Mode       : SLOW READ
+I (22) boot.esp32c3: SPI Flash Size : 4MB
+I (25) boot: Enabling RNG early entropy source...
+I (30) boot: Partition Table:
+I (30) boot: ## Label            Usage          Type ST Offset   Length
+I (30) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (31) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (31) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (32) boot:  3 launcher_a       OTA app          00 10 00020000 00100000
+I (32) boot:  4 launcher_b       OTA app          00 11 00120000 00100000
+I (32) boot:  5 app              OTA app          00 12 00220000 001e0000
+I (33) boot: End of partition table
+I (35) esp_image: segment 0: paddr=00220020 vaddr=3c0d0020 size=3ae8ch (241292) map
+I (71) esp_image: segment 1: paddr=0025aeb4 vaddr=3fc93a00 size=031f4h ( 12788) load
+I (74) esp_image: segment 2: paddr=0025e0b0 vaddr=40380000 size=01f68h (  8040) load
+I (76) esp_image: segment 3: paddr=00260020 vaddr=42000020 size=c5c2ch (810028) map
+I (195) esp_image: segment 4: paddr=00325c54 vaddr=40381f68 size=119f8h ( 72184) load
+I (206) esp_image: segment 5: paddr=00337654 vaddr=50000000 size=00020h (    32) load
+I (209) boot: Loaded app from partition at offset 0x220000
+I (209) boot: Disabling RNG early entropy source...
+I (222) cpu_start: Unicore app
+I (234) cpu_start: GPIO 20 and 21 are used as console UART I/O pins
+I (236) cpu_start: Pro cpu start user code
+I (236) cpu_start: cpu freq: 160000000 Hz
+I (236) app_init: Application information:
+I (236) app_init: Project name:     zclaw
+I (236) app_init: App version:      1.0.0
+I (236) app_init: Compile time:     Nov 30 2026 20:29:40
+I (236) app_init: ELF file SHA256:  b46219ee6bced329...
+I (236) app_init: ESP-IDF:          v5.5.4
+I (236) efuse_init: Min chip rev:     v0.3
+I (237) efuse_init: Max chip rev:     v1.99
+I (237) efuse_init: Chip rev:         v0.3
+I (237) heap_init: Initializing. RAM available for dynamic allocation:
+I (238) heap_init: At 3FCAC5F0 len 00013A10 (78 KiB): RAM
+I (238) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (238) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (238) heap_init: At 50000020 len 00001FC8 (7 KiB): RTCRAM
+I (253) spi_flash: detected chip: gd
+I (253) spi_flash: flash io: dio
+W (254) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (255) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (256) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (259) main_task: Started on CPU0
+I (263) main_task: Calling app_main()
+I (292) esphub: agent start: zclaw 1.0.0 role=app boot_id=7ebaa99b7e008cdc1b022d7e00d65a2e
+I (292) main:
+I (292) main: ========================================
+I (292) main:   zclaw v2.13.0
+I (292) main:   AI Agent on ESP32
+I (292) main: ========================================
+I (292) main:
+I (296) memory: Stored: boot_count = 1
+W (297) llm: No API key configured (or key exceeds 511 bytes)
+I (297) llm: Backend: OpenAI, Model: gpt-5.4
+I (297) ratelimit: Rate limiter initialized: 0 requests today
+W (298) telegram: No Telegram token configured
+I (298) user_tools: No saved user tools
+I (298) tools: Registered 28 built-in tools, 0 user tools
+I (298) tools:   gpio_write
+I (298) tools:   gpio_read
+I (298) tools:   gpio_read_all
+I (298) tools:   delay
+I (299) tools:   i2c_scan
+I (299) tools:   i2c_write
+I (299) tools:   i2c_read
+I (299) tools:   i2c_write_read
+I (299) tools:   dht_read
+I (299) tools:   memory_set
+I (299) tools:   memory_get
+I (299) tools:   memory_list
+I (299) tools:   memory_delete
+I (299) tools:   set_persona
+I (299) tools:   get_persona
+I (299) tools:   reset_persona
+I (299) tools:   cron_set
+I (299) tools:   cron_list
+I (299) tools:   cron_delete
+I (299) tools:   get_time
+I (299) tools:   set_timezone
+I (300) tools:   get_timezone
+I (300) tools:   get_version
+I (300) tools:   get_health
+I (300) tools:   get_diagnostics
+I (300) tools:   create_tool
+I (300) tools:   list_user_tools
+I (300) tools:   delete_user_tool
+I (309) channel: UART0 channel initialized
+I (310) channel: Channel tasks started
+I (310) agent: Agent task started
+I (310) agent: Agent started
+E (310) main:
+E (310) main: ========================================
+E (310) main:   Device is not provisioned
+E (310) main: ========================================
+E (311) main:   Run the EspHub zclaw provisioning script over USB serial.
+E (311) main: Then restart the board.
+E (311) main:
+
+Device is not provisioned.
+Local serial commands remain available: /gpio, /diag, /reboot, /wifi, /bootcount, /factory-reset, /help, /settings.
+
+/diag
+I (316) agent: Processing: /diag
+I (316) tools: Exec: get_diagnostics
+I (318) memory: Retrieved: boot_count = 1
+I (319) agent: METRIC request outcome=diag_handled total_ms=3 llm_ms=0 tool_ms=2 rounds=0 llm_calls=0 tool_calls=1
+Diag: uptime=0s | heap=143324/143324/114688 | req=0/hr,0/day | time=not synced | tz=UTC0 (GMT) | boot=1 | v=2.13.0
+
+/gpio 4 on
+I (322) agent: Processing: /gpio 4 on
+I (324) tools: Exec: gpio_write
+I (324) agent: METRIC request outcome=gpio_handled total_ms=1 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=1
+Pin 4 → HIGH
+
+/gpio 4 off
+I (327) agent: Processing: /gpio 4 off
+I (328) tools: Exec: gpio_write
+I (328) agent: METRIC request outcome=gpio_handled total_ms=0 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=1
+Pin 4 → LOW
+
+/wifi status
+I (331) agent: Processing: /wifi status
+WiFi status: provisioned=no safe_mode=no driver=down link=idle ssid=(none) ip=(none) rssi=(n/a) last_reason=none
+
+I (332) agent: METRIC request outcome=local_admin_handled total_ms=0 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=0
+
+ZCLAW_PROVISION_ERROR
+
+ZCLAW_PROVISION_OK
+/wifi status
+I (343) agent: Processing: /wifi status
+I (345) agent: METRIC request outcome=local_admin_handled total_ms=1 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=0
+WiFi status: provisioned=yes safe_mode=no driver=down link=idle ssid=qemu-example ip=(none) rssi=(n/a) last_reason=none
+
+/factory-reset confirm
+I (348) agent: Processing: /factory-reset confirm
+I (348) agent: METRIC request outcome=local_admin_handled total_ms=0 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=0
+Factory reset confirmed. Erasing zclaw settings and rebooting...
+
+W (601) memory: Factory reset: erased zclaw settings
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x155c
+load:0x403cbf10,len:0xc84
+load:0x403ce710,len:0x2fa4
+entry 0x403cbf1a
+I (1232) boot: ESP-IDF v5.5.4 2nd stage bootloader
+I (1233) boot: compile time Nov 30 2026 20:28:57
+I (1235) boot: chip revision: v0.3
+I (1236) boot: efuse block revision: v1.3
+I (1237) boot.esp32c3: SPI Speed      : 80MHz
+I (1237) boot.esp32c3: SPI Mode       : SLOW READ
+I (1237) boot.esp32c3: SPI Flash Size : 4MB
+I (1240) boot: Enabling RNG early entropy source...
+I (1243) boot: Partition Table:
+I (1243) boot: ## Label            Usage          Type ST Offset   Length
+I (1243) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (1243) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (1243) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (1244) boot:  3 launcher_a       OTA app          00 10 00020000 00100000
+I (1244) boot:  4 launcher_b       OTA app          00 11 00120000 00100000
+I (1244) boot:  5 app              OTA app          00 12 00220000 001e0000
+I (1244) boot: End of partition table
+I (1246) esp_image: segment 0: paddr=00220020 vaddr=3c0d0020 size=3ae8ch (241292) map
+I (1277) esp_image: segment 1: paddr=0025aeb4 vaddr=3fc93a00 size=031f4h ( 12788) load
+I (1279) esp_image: segment 2: paddr=0025e0b0 vaddr=40380000 size=01f68h (  8040) load
+I (1286) esp_image: segment 3: paddr=00260020 vaddr=42000020 size=c5c2ch (810028) map
+I (1385) esp_image: segment 4: paddr=00325c54 vaddr=40381f68 size=119f8h ( 72184) load
+I (1418) esp_image: segment 5: paddr=00337654 vaddr=50000000 size=00020h (    32) load
+I (1420) boot: Loaded app from partition at offset 0x220000
+I (1420) boot: Disabling RNG early entropy source...
+I (1427) cpu_start: Unicore app
+I (1437) cpu_start: GPIO 20 and 21 are used as console UART I/O pins
+I (1437) cpu_start: Pro cpu start user code
+I (1437) cpu_start: cpu freq: 160000000 Hz
+I (1437) app_init: Application information:
+I (1437) app_init: Project name:     zclaw
+I (1437) app_init: App version:      1.0.0
+I (1438) app_init: Compile time:     Nov 30 2026 20:29:40
+I (1438) app_init: ELF file SHA256:  b46219ee6bced329...
+I (1438) app_init: ESP-IDF:          v5.5.4
+I (1438) efuse_init: Min chip rev:     v0.3
+I (1438) efuse_init: Max chip rev:     v1.99
+I (1438) efuse_init: Chip rev:         v0.3
+I (1438) heap_init: Initializing. RAM available for dynamic allocation:
+I (1438) heap_init: At 3FCAC5F0 len 00013A10 (78 KiB): RAM
+I (1438) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (1438) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (1438) heap_init: At 50000020 len 00001FC8 (7 KiB): RTCRAM
+I (1448) spi_flash: detected chip: gd
+I (1448) spi_flash: flash io: dio
+W (1449) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (1449) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1450) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1452) main_task: Started on CPU0
+I (1453) main_task: Calling app_main()
+I (1461) esphub: agent start: zclaw 1.0.0 role=app boot_id=6a986fee4d94a4551b726fcc74f1a354
+I (1461) main:
+I (1461) main: ========================================
+I (1461) main:   zclaw v2.13.0
+I (1461) main:   AI Agent on ESP32
+I (1461) main: ========================================
+I (1461) main:
+I (1463) memory: Stored: boot_count = 1
+W (1463) llm: No API key configured (or key exceeds 511 bytes)
+I (1463) llm: Backend: OpenAI, Model: gpt-5.4
+I (1464) ratelimit: Rate limiter initialized: 0 requests today
+W (1464) telegram: No Telegram token configured
+I (1464) tools: Registered 28 built-in tools, 0 user tools
+I (1464) tools:   gpio_write
+I (1464) tools:   gpio_read
+I (1464) tools:   gpio_read_all
+I (1464) tools:   delay
+I (1464) tools:   i2c_scan
+I (1464) tools:   i2c_write
+I (1464) tools:   i2c_read
+I (1464) tools:   i2c_write_read
+I (1465) tools:   dht_read
+I (1465) tools:   memory_set
+I (1465) tools:   memory_get
+I (1465) tools:   memory_list
+I (1465) tools:   memory_delete
+I (1465) tools:   set_persona
+I (1465) tools:   get_persona
+I (1465) tools:   reset_persona
+I (1465) tools:   cron_set
+I (1465) tools:   cron_list
+I (1465) tools:   cron_delete
+I (1465) tools:   get_time
+I (1465) tools:   set_timezone
+I (1465) tools:   get_timezone
+I (1465) tools:   get_version
+I (1465) tools:   get_health
+I (1465) tools:   get_diagnostics
+I (1466) tools:   create_tool
+I (1466) tools:   list_user_tools
+I (1466) tools:   delete_user_tool
+I (1466) channel: UART0 channel initialized
+I (1466) channel: Channel tasks started
+I (1466) agent: Agent task started
+I (1466) agent: Agent started
+E (1467) main:
+E (1467) main: ========================================
+E (1467) main:   Device is not provisioned
+E (1467) main: ========================================
+E (1467) main:   Run the EspHub zclaw provisioning script over USB serial.
+E (1467) main: Then restart the board.
+E (1467) main:
+
+Device is not provisioned.
+Local serial commands remain available: /gpio, /diag, /reboot, /wifi, /bootcount, /factory-reset, /help, /settings.
+
+/wifi status
+I (1471) agent: Processing: /wifi status
+I (1471) agent: METRIC request outcome=local_admin_handled total_ms=0 llm_ms=0 tool_ms=0 rounds=0 llm_calls=0 tool_calls=0
+WiFi status: provisioned=no

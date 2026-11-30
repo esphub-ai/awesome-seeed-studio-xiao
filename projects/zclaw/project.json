@@ -1,0 +1,22 @@
+{
+  "id": "aa8e7f9a-ec73-4482-a6b5-3936707f35bb",
+  "name": "zclaw",
+  "description": "An LLM assistant for Seeed Studio XIAO ESP32-C3 with USB serial and optional Telegram, GPIO tools, schedules, and persistent memory.",
+  "boards": [
+    "seeed-studio/xiao-esp32-c3"
+  ],
+  "upstream": "https://github.com/tnm/zclaw/tree/e3ad271244c1f2e01f4df6e81c2bab346e95d1b1",
+  "tags": [
+    "interactive"
+  ],
+  "author_id": "esphub",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/serial-setup.png"
+    }
+  ]
+}
