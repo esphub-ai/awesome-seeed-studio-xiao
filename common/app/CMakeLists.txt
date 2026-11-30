@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 include("${CMAKE_CURRENT_LIST_DIR}/sdk.cmake")
 
 set(EXTRA_COMPONENT_DIRS "${EH_AGENT_DIR}")
+include("${EH_PROJECT_DIR}/upstream.cmake" OPTIONAL)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(${EH_APP_NAME})
 

@@ -1,0 +1,15 @@
+{
+  "id": "e3394463-b7c5-410a-ae32-84ad69ddc299",
+  "name": "XIAO LoRaWAN Gateway",
+  "description": "Semtech LoRaHUB single-channel LoRaWAN gateway for the XIAO ESP32-S3 & Wio-SX1262 Kit. Configure the radio channel and network server from the built-in web page.",
+  "boards": ["seeed-studio/xiao-esp32-s3-wio-sx1262-kit"],
+  "upstream": "https://github.com/Lora-net/one_channel_hub/tree/0d1023fe11a973421a945aeab7dee1ad7d63a241/lorahub",
+  "author_id": "esphub",
+  "tags": ["gateway"],
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    }
+  ]
+}
