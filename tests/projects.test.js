@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import {
   syncProjectMetadata,
   validateReleaseBuild,
 } from "../scripts/publish.mjs";
-import { detectImageContentType, supportedBoards, validateRepo } from "../scripts/validate.mjs";
+import { detectImageContentType, repoRoot, supportedBoards, validateRepo } from "../scripts/validate.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -62,6 +62,19 @@ test("repository passes full manifest and entrypoint validation", async () => {
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
+});
+
+test("XIAO ESP32-C3/C5/C6 are registered with a full-tail 4 MB partition table", async () => {
+  for (const board of ["seeed-studio/xiao-esp32-c3", "seeed-studio/xiao-esp32-c5", "seeed-studio/xiao-esp32-c6"]) {
+    assert.ok(supportedBoards.has(board), `missing ${board}`);
+  }
+  const rows = (await readFile(join(repoRoot, "common", "partitions", "4mb.csv"), "utf8"))
+    .split(/\r?\n/)
+    .filter((line) => line.trim() && !line.trimStart().startsWith("#"))
+    .map((line) => line.split(",").map((cell) => cell.trim()));
+  const app = rows.at(-1);
+  assert.deepEqual(app.slice(0, 3), ["app", "app", "ota_2"]);
+  assert.equal(Number(app[3]) + Number(app[4]), 4 * 1024 * 1024);
 });
 
 test("validateRepo accepts an empty or missing projects/ directory", async () => {
