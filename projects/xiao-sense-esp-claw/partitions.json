@@ -1,7 +1,7 @@
 {
-  "app_slot_size": 3670016,
+  "app_slot_size": 3276800,
   "partitions": [
     {"label": "system", "type": "data", "subtype": "fat", "size": 2359296, "image": true},
-    {"label": "storage", "type": "data", "subtype": "fat", "size": 131072, "image": true}
+    {"label": "storage", "type": "data", "subtype": "fat", "size": 524288, "image": true}
   ]
 }
