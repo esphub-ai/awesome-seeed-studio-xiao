@@ -17,7 +17,9 @@ set(app "${esp_claw_SOURCE_DIR}/application/edge_agent")
 configure_file("${CMAKE_CURRENT_LIST_DIR}/../main.c" "${app}/main/esphub_entry.c" COPYONLY)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/Kconfig.projbuild" "${app}/main/Kconfig.projbuild" COPYONLY)
 execute_process(
-    COMMAND "${Python3_EXECUTABLE}" -m pip install esp-bmgr-assist==0.8.4
+    # Match the ESP-IDF 5.5 constraint set used for local dependency resolution.
+    COMMAND "${Python3_EXECUTABLE}" -m pip install
+        esp-bmgr-assist==0.8.4 idf-component-manager==2.5.2 esp-idf-kconfig==2.5.4
     COMMAND_ERROR_IS_FATAL ANY
 )
 execute_process(
