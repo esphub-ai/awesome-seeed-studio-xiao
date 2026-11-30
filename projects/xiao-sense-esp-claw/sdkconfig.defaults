@@ -1,0 +1,2 @@
+# Use the partition table offset of the installed EspHub bootloader.
+CONFIG_PARTITION_TABLE_OFFSET=0x8000

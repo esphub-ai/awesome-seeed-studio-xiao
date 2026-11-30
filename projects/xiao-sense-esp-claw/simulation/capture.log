@@ -1,0 +1,5 @@
+Chromium 156.0.8078.114 built on Debian GNU/Linux 12 (bookworm)
+v26.13.1
+$ ./projects/xiao-sense-esp-claw/simulation/capture.sh
+Rendered embedded setup wizard from the pinned firmware HTML bundle.
+Saved the LLM configuration to the simulated API and advanced to messaging setup.

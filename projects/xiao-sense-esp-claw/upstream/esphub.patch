@@ -1,0 +1,125 @@
+--- a/application/edge_agent/main/Kconfig.projbuild
++++ b/application/edge_agent/main/Kconfig.projbuild
+@@ -60,3 +60,17 @@
+ endmenu
+
+ endmenu
++
++# Optional registry dependencies query these on IDF 5.5 during resolution.
++# The XIAO configuration has no USB audio host, knob, or custom H.264 encoder.
++config CODEC_UAC_SUPPORT
++    bool
++    default n
++
++config ESP_BOARD_DEV_KNOB_SUPPORT
++    bool
++    default n
++
++config ESP_VIDEO_USE_CUSTOMIZED_ESP_H264_VERSION
++    bool
++    default n
+--- a/components/lua_modules/lua_module_mqtt/idf_component.yml
++++ b/components/lua_modules/lua_module_mqtt/idf_component.yml
+@@ -1,2 +1,5 @@
+ dependencies:
+-  espressif/mqtt: "^1.1.0"
++  espressif/mqtt:
++    version: "^1.1.0"
++    rules:
++      - if: "idf_version >=6.0"
+--- a/application/edge_agent/CMakeLists.txt
++++ b/application/edge_agent/CMakeLists.txt
+@@ -1,7 +1,11 @@
+ cmake_minimum_required(VERSION 3.16)
+
+ include("${CMAKE_SOURCE_DIR}/tools/cmake/esp_idf_patch.cmake")
+-include("${CMAKE_SOURCE_DIR}/tools/cmake/flash_partition_defaults.cmake")
++include("${ESPHUB_SDK_CMAKE}")
++list(APPEND EXTRA_COMPONENT_DIRS "${EH_AGENT_DIR}")
++include("${CMAKE_SOURCE_DIR}/esphub-upstream.cmake")
++set(SDKCONFIG_DEFAULTS
++    "${CMAKE_SOURCE_DIR}/sdkconfig.defaults;${CMAKE_SOURCE_DIR}/components/gen_bmgr_codes/board_manager.defaults;${CMAKE_SOURCE_DIR}/esphub.defaults")
+
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+ project(edge_agent VERSION 0.1.0)
+--- a/application/edge_agent/main/CMakeLists.txt
++++ b/application/edge_agent/main/CMakeLists.txt
+@@ -2,3 +2,4 @@
+     SRC_DIRS "."
+     INCLUDE_DIRS "."
+ )
++set_source_files_properties(main.c PROPERTIES COMPILE_DEFINITIONS app_main=edge_agent_main)
+--- a/application/edge_agent/main/main.c
++++ b/application/edge_agent/main/main.c
+@@ -14,6 +14,7 @@
+ #include <stdint.h>
+ #include <stdio.h>
+ #include "wifi_manager.h"
++#include "eh_agent.h"
+ #include "time.h"
+ #include "nvs_flash.h"
+ #include "http_server.h"
+@@ -113,6 +114,10 @@
+     err = app_config_save(config);
+     if (err != ESP_OK) {
+         return err;
++    }
++
++    if (config->wifi_ssid[0] && eh_wifi_add(config->wifi_ssid, config->wifi_password, false) != ESP_OK) {
++        ESP_LOGW(TAG, "Could not share the saved Wi-Fi network with EspHub");
+     }
+
+     claw_config = calloc(1, sizeof(*claw_config));
+@@ -254,12 +259,24 @@
+
+ static esp_err_t init_nvs(void)
+ {
+-    esp_err_t err = nvs_flash_init();
+-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        err = nvs_flash_init();
+-    }
+-    return err;
++    return nvs_flash_init();
++}
++
++static void seed_wifi_from_esphub(app_config_t *config)
++{
++    // Upstream supports a single station credential.
++    if (config->wifi_ssid[0]) {
++        return;
++    }
++    eh_wifi_config_t network = {0};
++    if (eh_wifi_list(&network, 1) > 0) {
++        strlcpy(config->wifi_ssid, network.ssid, sizeof(config->wifi_ssid));
++        strlcpy(config->wifi_password, network.password, sizeof(config->wifi_password));
++    }
++    explicit_bzero(&network, sizeof(network));
++    if (config->wifi_ssid[0] && app_config_save(config) != ESP_OK) {
++        ESP_LOGW(TAG, "Could not persist the EspHub Wi-Fi network in Claw settings");
++    }
+ }
+
+ static esp_err_t init_timezone(const char *timezone)
+@@ -408,6 +425,7 @@
+     ESP_ERROR_CHECK(init_nvs());
+     ESP_ERROR_CHECK(app_config_init());
+     ESP_ERROR_CHECK(app_config_load(s_config));
++    seed_wifi_from_esphub(s_config);
+     app_config_to_claw(s_config, s_claw_config);
+     init_timezone(app_config_get_timezone(s_config)); // no need to check error
+     ESP_ERROR_CHECK(claw_hw_registry_create(&s_hw_registry));
+--- a/components/common/wifi_manager/wifi_manager.c
++++ b/components/common/wifi_manager/wifi_manager.c
+@@ -406,7 +406,10 @@
+     if (!s_wifi_event_group) return ESP_ERR_NO_MEM;
+
+     ESP_ERROR_CHECK(esp_netif_init());
+-    ESP_ERROR_CHECK(esp_event_loop_create_default());
++    esp_err_t loop_err = esp_event_loop_create_default();
++    if (loop_err != ESP_ERR_INVALID_STATE) {
++        ESP_ERROR_CHECK(loop_err);
++    }
+     s_sta_netif = esp_netif_create_default_wifi_sta();
+     s_ap_netif = esp_netif_create_default_wifi_ap();
+     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
