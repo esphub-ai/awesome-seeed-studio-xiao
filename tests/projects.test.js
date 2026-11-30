@@ -13,7 +13,7 @@ import {
   syncProjectMetadata,
   validateReleaseBuild,
 } from "../scripts/publish.mjs";
-import { boardTailSize, detectImageContentType, loadPartitionsConfig, supportedBoards, validateRepo } from "../scripts/validate.mjs";
+import { boardTailSize, detectImageContentType, loadPartitionsConfig, repoRoot, supportedBoards, validateRepo } from "../scripts/validate.mjs";
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -78,6 +78,8 @@ test("custom tail layouts must fit the smallest supported flash", async () => {
     const saveLayout = () => writeFile(join(dir, "partitions.json"), JSON.stringify(layout));
     await saveLayout();
     assert.equal(boardTailSize(board), 0x5e0000);
+    assert.equal(boardTailSize("seeed-studio/xiao-esp32-c5"), 0x5e0000);
+    assert.equal(boardTailSize("seeed-studio/xiao-esp32-c3"), 0x1e0000);
     const effective = await loadPartitionsConfig("example", dir, boardTailSize(board));
     assert.equal(effective.partitions[0].subtype, 0x81);
     assert.equal(effective.partitions[0].image, true);
@@ -93,6 +95,19 @@ test("custom tail layouts must fit the smallest supported flash", async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("XIAO ESP32-C3/C5/C6 are registered with a full-tail 4 MB partition table", async () => {
+  for (const board of ["seeed-studio/xiao-esp32-c3", "seeed-studio/xiao-esp32-c5", "seeed-studio/xiao-esp32-c6"]) {
+    assert.ok(supportedBoards.has(board), `missing ${board}`);
+  }
+  const rows = (await readFile(join(repoRoot, "common", "partitions", "4mb.csv"), "utf8"))
+    .split(/\r?\n/)
+    .filter((line) => line.trim() && !line.trimStart().startsWith("#"))
+    .map((line) => line.split(",").map((cell) => cell.trim()));
+  const app = rows.at(-1);
+  assert.deepEqual(app.slice(0, 3), ["app", "app", "ota_2"]);
+  assert.equal(Number(app[3]) + Number(app[4]), 4 * 1024 * 1024);
 });
 
 test("validateRepo accepts an empty or missing projects/ directory", async () => {

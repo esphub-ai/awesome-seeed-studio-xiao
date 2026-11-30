@@ -6,12 +6,16 @@ import { fileURLToPath } from "node:url";
 
 export const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const defaultRepoUrl = "https://github.com/esphub-ai/awesome-seeed-studio-xiao";
-export const supportedBoards = new Set([
-  "seeed-studio/xiao-esp32-s3",
-  "seeed-studio/xiao-esp32-s3-plus",
-  "seeed-studio/xiao-esp32-s3-sense",
-  "seeed-studio/xiao-esp32-s3-wio-sx1262-kit",
+const flashMiBByBoard = new Map([
+  ["seeed-studio/xiao-esp32-s3", 8],
+  ["seeed-studio/xiao-esp32-s3-plus", 16],
+  ["seeed-studio/xiao-esp32-s3-sense", 8],
+  ["seeed-studio/xiao-esp32-s3-wio-sx1262-kit", 8],
+  ["seeed-studio/xiao-esp32-c3", 4],
+  ["seeed-studio/xiao-esp32-c5", 8],
+  ["seeed-studio/xiao-esp32-c6", 4],
 ]);
+export const supportedBoards = new Set(flashMiBByBoard.keys());
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const uuidPattern =
@@ -62,9 +66,8 @@ const namedDataSubtypes = {
 const appAlignment = 64 * 1024;
 const sectorSize = 4096;
 export function boardTailSize(boardId) {
-  if (!supportedBoards.has(boardId)) throw Error(`Unsupported board: ${boardId}`);
-  const flashMiB = boardId === "seeed-studio/xiao-esp32-s3-plus" ? 16 :
-    boardId.startsWith("seeed-studio/xiao-esp32-s3") ? 8 : 4;
+  const flashMiB = flashMiBByBoard.get(boardId);
+  if (flashMiB === undefined) throw Error(`Unsupported board: ${boardId}`);
   return flashMiB * 1024 * 1024 - 0x220000;
 }
 

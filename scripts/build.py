@@ -57,6 +57,22 @@ BOARDS = {
         "flash_bus": "quad",
         "psram": "octal",
     },
+    "seeed-studio/xiao-esp32-c3": {
+        "soc": "esp32c3",
+        "flash_mb": 4,
+        "flash_bus": "quad",
+    },
+    "seeed-studio/xiao-esp32-c5": {
+        "soc": "esp32c5",
+        "flash_mb": 8,
+        "flash_bus": "quad",
+        "psram": "quad",
+    },
+    "seeed-studio/xiao-esp32-c6": {
+        "soc": "esp32c6",
+        "flash_mb": 4,
+        "flash_bus": "quad",
+    },
 }
 
 ESP_IMAGE_HEADER_MAGIC = 0xE9
