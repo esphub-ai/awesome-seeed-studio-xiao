@@ -13,7 +13,19 @@ FetchContent_Declare(esp_claw
 )
 FetchContent_MakeAvailable(esp_claw)
 
+# Override the IDF 5.5 mqtt component so Claw and eh_agent share one library.
+# This upstream release supplies the state API used by Claw's Lua MQTT module.
+FetchContent_Declare(esp_mqtt
+    URL https://codeload.github.com/espressif/esp-mqtt/tar.gz/1a1e5788a5cf57a0f44a3c6c061407f6c9be1026
+    URL_HASH SHA256=22c3c6884fb20963e5db6f56b043e1448a61a85c06c67950406a3766af80aa1f
+    SOURCE_DIR "${ESPHUB_WORK_DIR}/mqtt"
+    SOURCE_SUBDIR no-add-subdirectory
+)
+FetchContent_MakeAvailable(esp_mqtt)
+
 set(app "${esp_claw_SOURCE_DIR}/application/edge_agent")
+file(WRITE "${app}/esphub-upstream.cmake"
+    "list(APPEND EXTRA_COMPONENT_DIRS \"${esp_mqtt_SOURCE_DIR}\")\n")
 configure_file("${CMAKE_CURRENT_LIST_DIR}/../main.c" "${app}/main/esphub_entry.c" COPYONLY)
 configure_file("${CMAKE_CURRENT_LIST_DIR}/Kconfig.projbuild" "${app}/main/Kconfig.projbuild" COPYONLY)
 execute_process(

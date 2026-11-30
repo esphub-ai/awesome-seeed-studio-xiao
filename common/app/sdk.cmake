@@ -17,4 +17,3 @@ get_filename_component(_eh_agent_dir_name "${EH_AGENT_DIR}" NAME)
 if(NOT "${_eh_agent_dir_name}" STREQUAL "eh_agent")
     message(FATAL_ERROR "EH_AGENT_DIR must point to a directory named 'eh_agent' (got '${EH_AGENT_DIR}').")
 endif()
-

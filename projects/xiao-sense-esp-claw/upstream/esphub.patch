@@ -9,16 +9,17 @@
 +      - if: "idf_version >=6.0"
 --- a/application/edge_agent/CMakeLists.txt
 +++ b/application/edge_agent/CMakeLists.txt
-@@ -1,7 +1,10 @@
+@@ -1,7 +1,11 @@
  cmake_minimum_required(VERSION 3.16)
- 
+
  include("${CMAKE_SOURCE_DIR}/tools/cmake/esp_idf_patch.cmake")
 -include("${CMAKE_SOURCE_DIR}/tools/cmake/flash_partition_defaults.cmake")
 +include("${ESPHUB_SDK_CMAKE}")
 +list(APPEND EXTRA_COMPONENT_DIRS "${EH_AGENT_DIR}")
++include("${CMAKE_SOURCE_DIR}/esphub-upstream.cmake")
 +set(SDKCONFIG_DEFAULTS
 +    "${CMAKE_SOURCE_DIR}/sdkconfig.defaults;${CMAKE_SOURCE_DIR}/components/gen_bmgr_codes/board_manager.defaults;${CMAKE_SOURCE_DIR}/esphub.defaults")
- 
+
  include($ENV{IDF_PATH}/tools/cmake/project.cmake)
  project(edge_agent VERSION 0.1.0)
 --- a/application/edge_agent/main/CMakeLists.txt
@@ -49,10 +50,10 @@
 +    if (config->wifi_ssid[0] && eh_wifi_add(config->wifi_ssid, config->wifi_password, false) != ESP_OK) {
 +        ESP_LOGW(TAG, "Could not share the saved Wi-Fi network with EspHub");
      }
- 
+
      claw_config = calloc(1, sizeof(*claw_config));
-@@ -254,12 +259,21 @@
- 
+@@ -254,12 +259,24 @@
+
  static esp_err_t init_nvs(void)
  {
 -    esp_err_t err = nvs_flash_init();
@@ -76,10 +77,13 @@
 +        strlcpy(config->wifi_password, network.password, sizeof(config->wifi_password));
 +    }
 +    explicit_bzero(&network, sizeof(network));
++    if (config->wifi_ssid[0] && app_config_save(config) != ESP_OK) {
++        ESP_LOGW(TAG, "Could not persist the EspHub Wi-Fi network in Claw settings");
++    }
  }
- 
+
  static esp_err_t init_timezone(const char *timezone)
-@@ -408,6 +422,7 @@
+@@ -408,6 +425,7 @@
      ESP_ERROR_CHECK(init_nvs());
      ESP_ERROR_CHECK(app_config_init());
      ESP_ERROR_CHECK(app_config_load(s_config));
@@ -91,7 +95,7 @@
 +++ b/components/common/wifi_manager/wifi_manager.c
 @@ -406,7 +406,10 @@
      if (!s_wifi_event_group) return ESP_ERR_NO_MEM;
- 
+
      ESP_ERROR_CHECK(esp_netif_init());
 -    ESP_ERROR_CHECK(esp_event_loop_create_default());
 +    esp_err_t loop_err = esp_event_loop_create_default();
