@@ -50,22 +50,56 @@ function makeFakeWebp(payload = "demo") {
 test("repository passes full manifest and entrypoint validation", async () => {
   const { sdk, projects } = await validateRepo();
   assert.match(sdk.tag, /^v\d+\.\d+\.\d+/);
-  const expectedSlugs = ["blink"];
-  assert.equal(projects.length, expectedSlugs.length);
-  const slugs = projects.map((p) => p.slug);
-  for (const expected of expectedSlugs) {
-    assert.ok(slugs.includes(expected), `missing expected project ${expected}`);
-  }
-  let totalTargets = 0;
+  // No native ESP-IDF projects yet; Arduino ports are intentionally not carried.
+  const expectedSlugs = [];
+  assert.deepEqual(
+    projects.map((p) => p.slug),
+    expectedSlugs,
+  );
   for (const p of projects) {
     assert.ok(p.boards.length >= 1);
     for (const b of p.boards) {
       assert.ok(supportedBoards.has(b), `unexpected board ${b}`);
-      totalTargets++;
     }
     assert.equal(p.repo_path, `projects/${p.slug}`);
   }
-  assert.equal(totalTargets, 4);
+});
+
+test("validateRepo accepts an empty or missing projects/ directory", async () => {
+  const work = await mkdtemp(join(tmpdir(), "esphub-empty-"));
+  try {
+    await writeFile(join(work, "sdk.version"), "v9.1.0\n");
+    const missing = await validateRepo({ root: work });
+    assert.deepEqual(missing.projects, []);
+    await mkdir(join(work, "projects"));
+    await writeFile(join(work, "projects", ".gitkeep"), "");
+    const empty = await validateRepo({ root: work });
+    assert.equal(empty.sdk.tag, "v9.1.0");
+    assert.deepEqual(empty.projects, []);
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test("planBuilds yields an empty matrix when there are no projects", () => {
+  const sha = "a".repeat(40);
+  for (const args of [
+    { changedFiles: null, eventName: "push", refName: "main" },
+    { changedFiles: [".github/workflows/projects.yml"], eventName: "pull_request" },
+    { changedFiles: ["projects/blink/main.cpp"], eventName: "pull_request" },
+    { eventName: "workflow_dispatch" },
+    { changedFiles: ["README.md"], eventName: "push", refType: "tag", refName: "v1.2.3" },
+  ]) {
+    const plan = planBuilds({ allProjects: [], sha, ...args });
+    assert.deepEqual(plan.buildProjects, []);
+    assert.deepEqual(plan.buildTargets, []);
+    assert.deepEqual(plan.metadataProjects, []);
+    assert.deepEqual(plan.shards, []);
+  }
+  assert.throws(
+    () => planBuilds({ allProjects: [], eventName: "workflow_dispatch", manualProject: "blink", sha }),
+    /Unknown project slug/,
+  );
 });
 
 test("detectImageContentType checks magic headers and extensions", () => {
@@ -78,8 +112,10 @@ test("detectImageContentType checks magic headers and extensions", () => {
 });
 
 test("planBuilds handles initial push, code edits, metadata-only edits, shared inputs, board filter, and tags", async () => {
-  const { projects } = await validateRepo();
-  const all = projects.map((p) => ({ slug: p.slug, boards: p.boards }));
+  // Planner fixture: the repository itself has no projects yet.
+  const all = [
+    { slug: "blink", boards: ["seeed-studio/xiao-esp32-s3", "seeed-studio/xiao-esp32-s3-plus", "seeed-studio/xiao-esp32-s3-sense", "seeed-studio/xiao-esp32-s3-wio-sx1262-kit"] },
+  ];
   const sha = "a".repeat(40);
   const sample = all.find((p) => p.slug === "blink");
   assert.ok(sample);
