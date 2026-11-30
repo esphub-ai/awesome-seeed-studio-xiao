@@ -6,13 +6,6 @@ menu "zclaw"
         help
             Enable for local QEMU runs. The XIAO release uses USB Serial/JTAG.
 
-    config ZCLAW_QEMU_SKIP_BOOT_BUTTON
-        bool "Skip the physical BOOT button check in QEMU"
-        depends on ZCLAW_CHANNEL_UART
-        default n
-        help
-            QEMU does not model the BOOT pin pull-up. The serial reset remains available.
-
     config ZCLAW_GPIO_ALLOWED_PINS
         string "Physical GPIOs available to zclaw"
         default "3,4,5,6,7,10,20,21"

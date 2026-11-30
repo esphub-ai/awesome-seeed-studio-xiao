@@ -15,7 +15,7 @@ python3 -m pip install pyserial
 
 Use the serial port for your board, then restart the app or enter `/reboot` over USB serial. Use `/help`, `/diag` and `/wifi status` to inspect the app. API credentials are entered at setup and stored in zclaw's NVS namespace. The EspHub provisioning script writes that configuration over the running app's serial connection. The unmodified upstream provisioning script writes an entire NVS image and would erase EspHub registration.
 
-zclaw owns the Wi-Fi station. It uses the most recent EspHub network if it has no zclaw-specific network. The SDK learns the network when the station obtains an IP. The 4 MB layout leaves 1.875 MiB for the app, with shared NVS for settings, schedules and memories. Factory reset clears zclaw's namespaces. EspHub Bootloader handles updates.
+zclaw owns the Wi-Fi station. It uses the most recent EspHub network if it has no zclaw-specific network. The SDK learns the network when the station obtains an IP. The 4 MB layout leaves 1.875 MiB for the app, with shared NVS for settings, schedules and memories. Use `/factory-reset confirm` over USB serial to clear zclaw's namespaces. Holding BOOT at power-on enters the ESP32-C3 ROM downloader. EspHub Bootloader handles updates.
 
 ## Verification
 

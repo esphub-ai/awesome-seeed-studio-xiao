@@ -262,10 +262,26 @@ index 5038df2..a4b05b7 100644
 
  #ifdef TEST_BUILD
 diff --git a/main/main.c b/main/main.c
-index 99f3f2d..387f878 100644
+index 99f3f2d..14ac474 100644
 --- a/main/main.c
 +++ b/main/main.c
-@@ -41,16 +41,6 @@ static void clear_boot_count(void *arg)
+@@ -13,7 +13,6 @@
+ #include "local_admin.h"
+ #include "nvs_keys.h"
+ #include "messages.h"
+-#include "gpio_policy.h"
+
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+@@ -21,7 +20,6 @@
+ #include "esp_log.h"
+ #include "esp_err.h"
+ #include "esp_system.h"
+-#include "driver/gpio.h"
+
+ static const char *TAG = "main";
+ static bool s_safe_mode = false;
+@@ -41,16 +39,6 @@ static void clear_boot_count(void *arg)
      ESP_LOGI(TAG, "boot_ok stack high-water mark at start: %u words",
               (unsigned)start_hwm_words);
 
@@ -282,18 +298,44 @@ index 99f3f2d..387f878 100644
      esp_err_t boot_count_err = boot_guard_set_persisted_count(0);
      if (boot_count_err != ESP_OK) {
          ESP_LOGE(TAG, "Failed to clear boot counter: %s", esp_err_to_name(boot_count_err));
-@@ -64,6 +54,7 @@ static void clear_boot_count(void *arg)
+@@ -63,62 +51,13 @@ static void clear_boot_count(void *arg)
+     vTaskDelete(NULL);
  }
 
- // Check factory reset button
-+#if !CONFIG_ZCLAW_QEMU_SKIP_BOOT_BUTTON
- static bool check_factory_reset(void)
- {
-     if (!gpio_policy_runtime_input_pin_is_safe(FACTORY_RESET_PIN)) {
-@@ -97,19 +88,7 @@ static bool check_factory_reset(void)
-     return false;
- }
-
+-// Check factory reset button
+-static bool check_factory_reset(void)
+-{
+-    if (!gpio_policy_runtime_input_pin_is_safe(FACTORY_RESET_PIN)) {
+-        ESP_LOGW(TAG, "Skipping factory reset button check: pin %d is unsafe on this target", FACTORY_RESET_PIN);
+-        return false;
+-    }
+-
+-    gpio_reset_pin(FACTORY_RESET_PIN);
+-    gpio_set_direction(FACTORY_RESET_PIN, GPIO_MODE_INPUT);
+-    gpio_set_pull_mode(FACTORY_RESET_PIN, GPIO_PULLUP_ONLY);
+-
+-    // Check if button is held low
+-    if (gpio_get_level(FACTORY_RESET_PIN) == 0) {
+-        ESP_LOGW(TAG, "Factory reset button detected, hold for 5 seconds...");
+-
+-        int held_ms = 0;
+-        while (gpio_get_level(FACTORY_RESET_PIN) == 0 && held_ms < FACTORY_RESET_HOLD_MS) {
+-            vTaskDelay(pdMS_TO_TICKS(100));
+-            held_ms += 100;
+-        }
+-
+-        if (held_ms >= FACTORY_RESET_HOLD_MS) {
+-            ESP_LOGW(TAG, "Factory reset triggered!");
+-            ESP_ERROR_CHECK(memory_factory_reset());
+-            ESP_LOGI(TAG, "Factory reset complete, restarting...");
+-            vTaskDelay(pdMS_TO_TICKS(1000));
+-            esp_restart();
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+-
 -static bool device_is_configured(void)
 -{
 -    char ssid[64] = {0};
@@ -305,12 +347,12 @@ index 99f3f2d..387f878 100644
 -    return CONFIG_ZCLAW_WIFI_SSID[0] != '\0';
 -#else
 -    return false;
- #endif
+-#endif
 -}
-
+-
  static void print_provisioning_help(void)
  {
-@@ -117,8 +96,7 @@ static void print_provisioning_help(void)
+     ESP_LOGE(TAG, "");
      ESP_LOGE(TAG, "========================================");
      ESP_LOGE(TAG, "  Device is not provisioned");
      ESP_LOGE(TAG, "========================================");
@@ -320,20 +362,31 @@ index 99f3f2d..387f878 100644
      ESP_LOGE(TAG, "Then restart the board.");
      ESP_LOGE(TAG, "");
  }
-@@ -136,11 +114,8 @@ void app_main(void)
+@@ -136,14 +75,6 @@ void app_main(void)
      ESP_ERROR_CHECK(memory_init());
      ESP_ERROR_CHECK(http_gate_init());
 
 -    // 2. Initialize OTA (check for pending rollback)
 -    ota_init();
 -
-     // 3. Check factory reset button
+-    // 3. Check factory reset button
 -#if !CONFIG_ZCLAW_EMULATOR_MODE
-+#if !CONFIG_ZCLAW_EMULATOR_MODE && !CONFIG_ZCLAW_QEMU_SKIP_BOOT_BUTTON
-     check_factory_reset();
- #endif
-
-@@ -201,7 +176,7 @@ void app_main(void)
+-    check_factory_reset();
+-#endif
+-
+     // 4. Boot loop protection
+ #if !CONFIG_ZCLAW_EMULATOR_MODE
+     int boot_count = boot_guard_get_persisted_count();
+@@ -157,7 +88,7 @@ void app_main(void)
+         ESP_LOGE(TAG, "");
+         ESP_LOGE(TAG, "========================================");
+         ESP_LOGE(TAG, "  SAFE MODE - Too many boot failures");
+-        ESP_LOGE(TAG, "  Hold BOOT button for factory reset");
++        ESP_LOGE(TAG, "  Use /factory-reset confirm over USB serial");
+         ESP_LOGE(TAG, "========================================");
+         ESP_LOGE(TAG, "");
+         s_safe_mode = true;
+@@ -201,7 +132,7 @@ void app_main(void)
      }
  #else
 
@@ -342,11 +395,18 @@ index 99f3f2d..387f878 100644
      local_admin_set_device_configured(device_configured);
 
      // 5. Initialize LLM client for local serial commands
-@@ -262,7 +237,7 @@ void app_main(void)
+@@ -257,12 +188,12 @@ void app_main(void)
+             ESP_LOGE(TAG, "");
+             ESP_LOGE(TAG, "========================================");
+             ESP_LOGE(TAG, "  SAFE MODE - Too many boot failures");
+-            ESP_LOGE(TAG, "  Hold BOOT button for factory reset");
++            ESP_LOGE(TAG, "  Use /factory-reset confirm over USB serial");
+             ESP_LOGE(TAG, "========================================");
              ESP_LOGE(TAG, "");
              ESP_LOGE(TAG, "Recovery options:");
-             ESP_LOGE(TAG, "  1) Hold BOOT for factory reset");
+-            ESP_LOGE(TAG, "  1) Hold BOOT for factory reset");
 -            ESP_LOGE(TAG, "  2) Reflash firmware and reprovision");
++            ESP_LOGE(TAG, "  1) Run /factory-reset confirm over USB serial");
 +            ESP_LOGE(TAG, "  2) Reprovision via USB serial");
              ESP_LOGE(TAG, "");
              channel_write("\r\nSAFE MODE - local serial commands remain available.\r\n"

@@ -50,7 +50,7 @@ function makeFakeWebp(payload = "demo") {
 test("repository passes full manifest and entrypoint validation", async () => {
   const { sdk, projects } = await validateRepo();
   assert.match(sdk.tag, /^v\d+\.\d+\.\d+/);
-  const expectedSlugs = ["zclaw"];
+  const expectedSlugs = ["xiao-lorahub", "zclaw"];
   assert.deepEqual(
     projects.map((p) => p.slug),
     expectedSlugs,
@@ -124,7 +124,6 @@ test("detectImageContentType checks magic headers and extensions", () => {
 });
 
 test("planBuilds handles initial push, code edits, metadata-only edits, shared inputs, board filter, and tags", async () => {
-  // Planner fixture: the repository itself has no projects yet.
   const all = [
     { slug: "blink", boards: ["seeed-studio/xiao-esp32-s3", "seeed-studio/xiao-esp32-s3-plus", "seeed-studio/xiao-esp32-s3-sense", "seeed-studio/xiao-esp32-s3-wio-sx1262-kit"] },
   ];

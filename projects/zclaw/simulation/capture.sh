@@ -14,7 +14,6 @@ cp "$EH_PROJECT_DIR/idf_component.yml" "$work/project/main/"
     echo
     cat "$EH_PROJECT_DIR/sdkconfig.defaults"
     echo 'CONFIG_ZCLAW_CHANNEL_UART=y'
-    echo 'CONFIG_ZCLAW_QEMU_SKIP_BOOT_BUTTON=y'
     echo 'CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y'
     echo "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"$repo/common/partitions/4mb.csv\""
 } >> "$work/project/sdkconfig.defaults"
