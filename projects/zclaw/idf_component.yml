@@ -1,0 +1,3 @@
+dependencies:
+  zclaw_upstream:
+    path: "${EH_PROJECT_DIR}/zclaw_upstream"

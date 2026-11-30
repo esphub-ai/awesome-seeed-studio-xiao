@@ -16,12 +16,13 @@ EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32** series
 
 Partition tables: 4 MB boards use `common/partitions/4mb.csv` (a 1.875 MiB application slot that fills the flash after the two 1 MiB EspHub Launcher slots, with no default LittleFS partition); 8 MB and 16 MB boards use `8mb.csv` and `16mb.csv` (a 4 MiB or 8 MiB application slot followed by a LittleFS `data` partition).
 
-## Projects (0)
+## Projects (1)
 
-No native ESP-IDF projects yet. Arduino and UiFlow example ports are not carried in this repository; projects added here are native ESP-IDF apps that pull upstream code through FetchContent with minimal patches.
+Projects build native ESP-IDF apps from pinned upstream source.
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
+| [zclaw](projects/zclaw) | zclaw | `seeed-studio/xiao-esp32-c3` | [aa8e7f9a-ec73-4482-a6b5-3936707f35bb](https://esphub.ai/projects/aa8e7f9a-ec73-4482-a6b5-3936707f35bb) |
 
 ## Local Validation & Build
 
