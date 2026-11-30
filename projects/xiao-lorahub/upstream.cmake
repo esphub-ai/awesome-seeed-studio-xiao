@@ -9,6 +9,13 @@ if(NOT lorahub_source_POPULATED)
     FetchContent_Populate(lorahub_source)
 endif()
 
+# Place the upstream menu in a registered component so both CMake and the
+# standalone IDF linker generator see the same Kconfig.
+configure_file(
+    "${lorahub_source_SOURCE_DIR}/lorahub/main/Kconfig.projbuild"
+    "${lorahub_source_SOURCE_DIR}/components/liblorahub/Kconfig.projbuild"
+    COPYONLY)
+
 set(ENV{LORAHUB_SOURCE} "${lorahub_source_SOURCE_DIR}")
 foreach(component radio_drivers smtc_ral liblorahub)
     list(APPEND EXTRA_COMPONENT_DIRS "${lorahub_source_SOURCE_DIR}/components/${component}")
