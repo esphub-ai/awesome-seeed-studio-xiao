@@ -1,3 +1,23 @@
+--- a/application/edge_agent/main/Kconfig.projbuild
++++ b/application/edge_agent/main/Kconfig.projbuild
+@@ -60,3 +60,17 @@
+ endmenu
+
+ endmenu
++
++# Optional registry dependencies query these on IDF 5.5 during resolution.
++# The XIAO configuration has no USB audio host, knob, or custom H.264 encoder.
++config CODEC_UAC_SUPPORT
++    bool
++    default n
++
++config ESP_BOARD_DEV_KNOB_SUPPORT
++    bool
++    default n
++
++config ESP_VIDEO_USE_CUSTOMIZED_ESP_H264_VERSION
++    bool
++    default n
 --- a/components/lua_modules/lua_module_mqtt/idf_component.yml
 +++ b/components/lua_modules/lua_module_mqtt/idf_component.yml
 @@ -1,2 +1,5 @@

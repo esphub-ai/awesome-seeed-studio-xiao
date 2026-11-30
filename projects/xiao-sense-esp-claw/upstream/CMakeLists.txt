@@ -27,7 +27,6 @@ set(app "${esp_claw_SOURCE_DIR}/application/edge_agent")
 file(WRITE "${app}/esphub-upstream.cmake"
     "list(APPEND EXTRA_COMPONENT_DIRS \"${esp_mqtt_SOURCE_DIR}\")\n")
 configure_file("${CMAKE_CURRENT_LIST_DIR}/../main.c" "${app}/main/esphub_entry.c" COPYONLY)
-configure_file("${CMAKE_CURRENT_LIST_DIR}/Kconfig.projbuild" "${app}/main/Kconfig.projbuild" COPYONLY)
 execute_process(
     # Match the ESP-IDF 5.5 constraint set used for local dependency resolution.
     COMMAND "${Python3_EXECUTABLE}" -m pip install
