@@ -1,0 +1,673 @@
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index d19caea..c9c2f79 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -1,44 +1,45 @@
+ idf_component_register(
+     SRCS
+-        "main.c"
+-        "agent.c"
+-        "agent_commands.c"
+-        "agent_prompt.c"
+-        "channel.c"
+-        "local_admin.c"
+-        "llm.c"
+-        "llm_auth.c"
+-        "http_gate.c"
+-        "tools.c"
+-        "tools_common.c"
+-        "gpio_policy.c"
+-        "tools_gpio.c"
+-        "tools_i2c.c"
+-        "tools_dht.c"
+-        "tools_memory.c"
+-        "tools_persona.c"
+-        "tools_cron.c"
+-        "tools_system.c"
+-        "memory.c"
+-        "json_util.c"
+-        "telegram.c"
+-        "telegram_http_diag.c"
+-        "telegram_poll_policy.c"
+-        "telegram_targets.c"
+-        "telegram_chat_ids.c"
+-        "telegram_token.c"
+-        "cron.c"
+-        "memory_keys.c"
+-        "telegram_update.c"
+-        "text_buffer.c"
+-        "security.c"
+-        "cron_utils.c"
+-        "ratelimit.c"
+-        "ota.c"
+-        "boot_guard.c"
+-        "user_tools.c"
+-        "wifi_credentials.c"
+-    INCLUDE_DIRS "."
++        "${CMAKE_CURRENT_LIST_DIR}/main.c"
++        "${CMAKE_CURRENT_LIST_DIR}/agent.c"
++        "${CMAKE_CURRENT_LIST_DIR}/agent_commands.c"
++        "${CMAKE_CURRENT_LIST_DIR}/agent_prompt.c"
++        "${CMAKE_CURRENT_LIST_DIR}/channel.c"
++        "${CMAKE_CURRENT_LIST_DIR}/local_admin.c"
++        "${CMAKE_CURRENT_LIST_DIR}/llm.c"
++        "${CMAKE_CURRENT_LIST_DIR}/llm_auth.c"
++        "${CMAKE_CURRENT_LIST_DIR}/http_gate.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_common.c"
++        "${CMAKE_CURRENT_LIST_DIR}/gpio_policy.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_gpio.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_i2c.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_dht.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_memory.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_persona.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_cron.c"
++        "${CMAKE_CURRENT_LIST_DIR}/tools_system.c"
++        "${CMAKE_CURRENT_LIST_DIR}/memory.c"
++        "${CMAKE_CURRENT_LIST_DIR}/json_util.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_http_diag.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_poll_policy.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_targets.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_chat_ids.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_token.c"
++        "${CMAKE_CURRENT_LIST_DIR}/cron.c"
++        "${CMAKE_CURRENT_LIST_DIR}/memory_keys.c"
++        "${CMAKE_CURRENT_LIST_DIR}/telegram_update.c"
++        "${CMAKE_CURRENT_LIST_DIR}/text_buffer.c"
++        "${CMAKE_CURRENT_LIST_DIR}/security.c"
++        "${CMAKE_CURRENT_LIST_DIR}/cron_utils.c"
++        "${CMAKE_CURRENT_LIST_DIR}/ratelimit.c"
++        "${ESPHUB_ZCLAW_SUPPORT}/version.c"
++        "${ESPHUB_ZCLAW_SUPPORT}/provision.c"
++        "${CMAKE_CURRENT_LIST_DIR}/boot_guard.c"
++        "${CMAKE_CURRENT_LIST_DIR}/user_tools.c"
++        "${CMAKE_CURRENT_LIST_DIR}/wifi_credentials.c"
++    INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}" "${ESPHUB_ZCLAW_SUPPORT}"
+     REQUIRES
+         nvs_flash
+         esp_wifi
+@@ -50,11 +51,9 @@ idf_component_register(
+         driver
+         lwip
+         esp_driver_usb_serial_jtag
+-        app_update
++        eh_agent
+ )
+
+ set(ZCLAW_RELEASE_VERSION "dev")
+-if(DEFINED PROJECT_VER AND NOT PROJECT_VER STREQUAL "")
+-    set(ZCLAW_RELEASE_VERSION "${PROJECT_VER}")
+-endif()
++file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../VERSION" ZCLAW_RELEASE_VERSION LIMIT_COUNT 1)
+ target_compile_definitions(${COMPONENT_LIB} PRIVATE ZCLAW_VERSION="${ZCLAW_RELEASE_VERSION}")
+diff --git a/main/channel.c b/main/channel.c
+index 9735b3b..382eb13 100644
+--- a/main/channel.c
++++ b/main/channel.c
+@@ -1,4 +1,5 @@
+ #include "channel.h"
++#include "esphub_provision.h"
+ #include "config.h"
+ #include "messages.h"
+ #include "freertos/FreeRTOS.h"
+@@ -148,6 +149,9 @@ static void channel_read_task(void *arg)
+     char line_buf[CHANNEL_RX_BUF_SIZE];
+     int line_pos = 0;
+     uint8_t byte;
++    bool provisioning = false;
++    static char provision_line[ESPHUB_PROVISION_MAX];
++    size_t provision_pos = 0;
+ #if CONFIG_ZCLAW_EMULATOR_LIVE_LLM
+     char held_echo[sizeof(LLM_BRIDGE_RESP_PREFIX)];
+     int held_echo_len = 0;
+@@ -161,6 +165,28 @@ static void channel_read_task(void *arg)
+     while (1) {
+         int len = channel_io_read_byte(&byte, portMAX_DELAY);
+         if (len > 0) {
++            // ASCII RS at the start of a line begins an un-echoed provisioning frame.
++            if (!provisioning && line_pos == 0 && byte == 0x1e) {
++                provisioning = true;
++                provision_pos = 0;
++                continue;
++            }
++            if (provisioning) {
++                if (byte == '\n') {
++                    bool saved = false;
++                    if (provision_pos < sizeof(provision_line)) {
++                        provision_line[provision_pos] = '\0';
++                        saved = esphub_provision_save(provision_line, provision_pos) == ESP_OK;
++                    }
++                    explicit_bzero(provision_line, sizeof(provision_line));
++                    channel_write(saved ? "\r\nZCLAW_PROVISION_OK\r\n"
++                                        : "\r\nZCLAW_PROVISION_ERROR\r\n");
++                    provisioning = false;
++                } else if (provision_pos < sizeof(provision_line)) {
++                    provision_line[provision_pos++] = (char)byte;
++                }
++                continue;
++            }
+             if (byte == '\r' || byte == '\n') {
+ #if CONFIG_ZCLAW_EMULATOR_LIVE_LLM
+                 if (bridge_line) {
+diff --git a/main/local_admin.c b/main/local_admin.c
+index 53db300..40f7054 100644
+--- a/main/local_admin.c
++++ b/main/local_admin.c
+@@ -15,6 +15,7 @@
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/event_groups.h"
+ #include "freertos/task.h"
++#include "eh_agent.h"
+ #include "esp_event.h"
+ #include "esp_log.h"
+ #include "esp_netif.h"
+@@ -171,31 +172,23 @@ static bool load_wifi_credentials(char *ssid,
+                                   char *error,
+                                   size_t error_len)
+ {
+-    if (!memory_get(NVS_KEY_WIFI_SSID, ssid, ssid_len) || ssid[0] == '\0') {
+-#if defined(CONFIG_ZCLAW_WIFI_SSID)
+-        if (CONFIG_ZCLAW_WIFI_SSID[0] == '\0') {
++    if (memory_get(NVS_KEY_WIFI_SSID, ssid, ssid_len) && ssid[0] != '\0') {
++        if (!memory_get(NVS_KEY_WIFI_PASS, pass, pass_len)) {
++            pass[0] = '\0';
++        }
++    } else {
++        // zclaw stores a single network. Use the most recent EspHub network
++        // when the user has not provisioned one explicitly.
++        eh_wifi_config_t network = {0};
++        if (eh_wifi_list(&network, 1) <= 0) {
+             if (error && error_len > 0) {
+                 snprintf(error, error_len, "WiFi is not provisioned");
+             }
+             return false;
+         }
+-        strncpy(ssid, CONFIG_ZCLAW_WIFI_SSID, ssid_len - 1);
+-        ssid[ssid_len - 1] = '\0';
+-#else
+-        if (error && error_len > 0) {
+-            snprintf(error, error_len, "WiFi is not provisioned");
+-        }
+-        return false;
+-#endif
+-    }
+-
+-    if (!memory_get(NVS_KEY_WIFI_PASS, pass, pass_len)) {
+-#if defined(CONFIG_ZCLAW_WIFI_PASSWORD)
+-        strncpy(pass, CONFIG_ZCLAW_WIFI_PASSWORD, pass_len - 1);
+-        pass[pass_len - 1] = '\0';
+-#else
+-        pass[0] = '\0';
+-#endif
++        snprintf(ssid, ssid_len, "%s", network.ssid);
++        snprintf(pass, pass_len, "%s", network.password);
++        explicit_bzero(&network, sizeof(network));
+     }
+
+     if (!wifi_credentials_validate(ssid, pass, error, error_len)) {
+@@ -205,6 +198,15 @@ static bool load_wifi_credentials(char *ssid,
+     return true;
+ }
+
++bool local_admin_wifi_is_configured(void)
++{
++    char ssid[64] = {0};
++    char pass[65] = {0};
++    bool configured = load_wifi_credentials(ssid, sizeof(ssid), pass, sizeof(pass), NULL, 0);
++    explicit_bzero(pass, sizeof(pass));
++    return configured;
++}
++
+ static esp_err_t ensure_wifi_stack_ready(void)
+ {
+     esp_err_t err;
+@@ -292,7 +294,7 @@ static esp_err_t ensure_wifi_started(void)
+ static bool format_wifi_status(char *result, size_t result_len)
+ {
+     char stored_ssid[64] = {0};
+-    char pass[64] = {0};
++    char pass[65] = {0};
+     char wifi_error[96] = {0};
+     wifi_ap_record_t ap_info = {0};
+     bool have_credentials = load_wifi_credentials(stored_ssid, sizeof(stored_ssid),
+@@ -531,7 +533,7 @@ bool local_admin_handle_command(const char *message,
+         if (action_out) {
+             *action_out = LOCAL_ADMIN_ACTION_FACTORY_RESET_REBOOT;
+         }
+-        snprintf(result, result_len, "Factory reset confirmed. Erasing NVS and rebooting...");
++        snprintf(result, result_len, "Factory reset confirmed. Erasing zclaw settings and rebooting...");
+         return true;
+     }
+
+@@ -603,7 +605,7 @@ bool local_admin_wifi_connect_from_store(void)
+     return s_device_configured;
+ #else
+     char ssid[64] = {0};
+-    char pass[64] = {0};
++    char pass[65] = {0};
+     char wifi_error[96] = {0};
+     esp_err_t err;
+     wifi_config_t wifi_config = {0};
+diff --git a/main/local_admin.h b/main/local_admin.h
+index 5038df2..a4b05b7 100644
+--- a/main/local_admin.h
++++ b/main/local_admin.h
+@@ -21,6 +21,7 @@ bool local_admin_handle_command(const char *message,
+                                 local_admin_action_t *action_out);
+ void local_admin_perform_action(local_admin_action_t action);
+
++bool local_admin_wifi_is_configured(void);
+ bool local_admin_wifi_connect_from_store(void);
+
+ #ifdef TEST_BUILD
+diff --git a/main/main.c b/main/main.c
+index 99f3f2d..14ac474 100644
+--- a/main/main.c
++++ b/main/main.c
+@@ -13,7 +13,6 @@
+ #include "local_admin.h"
+ #include "nvs_keys.h"
+ #include "messages.h"
+-#include "gpio_policy.h"
+
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/task.h"
+@@ -21,7 +20,6 @@
+ #include "esp_log.h"
+ #include "esp_err.h"
+ #include "esp_system.h"
+-#include "driver/gpio.h"
+
+ static const char *TAG = "main";
+ static bool s_safe_mode = false;
+@@ -41,16 +39,6 @@ static void clear_boot_count(void *arg)
+     ESP_LOGI(TAG, "boot_ok stack high-water mark at start: %u words",
+              (unsigned)start_hwm_words);
+
+-    bool pending_before = ota_is_pending_verify();
+-    if (pending_before) {
+-        esp_err_t ota_err = ota_mark_valid_if_pending();
+-        if (ota_err != ESP_OK) {
+-            ESP_LOGE(TAG, "Failed to confirm OTA image: %s", esp_err_to_name(ota_err));
+-        } else {
+-            ESP_LOGI(TAG, "OTA image confirmed after stable boot window");
+-        }
+-    }
+-
+     esp_err_t boot_count_err = boot_guard_set_persisted_count(0);
+     if (boot_count_err != ESP_OK) {
+         ESP_LOGE(TAG, "Failed to clear boot counter: %s", esp_err_to_name(boot_count_err));
+@@ -63,62 +51,13 @@ static void clear_boot_count(void *arg)
+     vTaskDelete(NULL);
+ }
+
+-// Check factory reset button
+-static bool check_factory_reset(void)
+-{
+-    if (!gpio_policy_runtime_input_pin_is_safe(FACTORY_RESET_PIN)) {
+-        ESP_LOGW(TAG, "Skipping factory reset button check: pin %d is unsafe on this target", FACTORY_RESET_PIN);
+-        return false;
+-    }
+-
+-    gpio_reset_pin(FACTORY_RESET_PIN);
+-    gpio_set_direction(FACTORY_RESET_PIN, GPIO_MODE_INPUT);
+-    gpio_set_pull_mode(FACTORY_RESET_PIN, GPIO_PULLUP_ONLY);
+-
+-    // Check if button is held low
+-    if (gpio_get_level(FACTORY_RESET_PIN) == 0) {
+-        ESP_LOGW(TAG, "Factory reset button detected, hold for 5 seconds...");
+-
+-        int held_ms = 0;
+-        while (gpio_get_level(FACTORY_RESET_PIN) == 0 && held_ms < FACTORY_RESET_HOLD_MS) {
+-            vTaskDelay(pdMS_TO_TICKS(100));
+-            held_ms += 100;
+-        }
+-
+-        if (held_ms >= FACTORY_RESET_HOLD_MS) {
+-            ESP_LOGW(TAG, "Factory reset triggered!");
+-            ESP_ERROR_CHECK(memory_factory_reset());
+-            ESP_LOGI(TAG, "Factory reset complete, restarting...");
+-            vTaskDelay(pdMS_TO_TICKS(1000));
+-            esp_restart();
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+-
+-static bool device_is_configured(void)
+-{
+-    char ssid[64] = {0};
+-    if (memory_get(NVS_KEY_WIFI_SSID, ssid, sizeof(ssid)) && ssid[0] != '\0') {
+-        return true;
+-    }
+-
+-#if defined(CONFIG_ZCLAW_WIFI_SSID)
+-    return CONFIG_ZCLAW_WIFI_SSID[0] != '\0';
+-#else
+-    return false;
+-#endif
+-}
+-
+ static void print_provisioning_help(void)
+ {
+     ESP_LOGE(TAG, "");
+     ESP_LOGE(TAG, "========================================");
+     ESP_LOGE(TAG, "  Device is not provisioned");
+     ESP_LOGE(TAG, "========================================");
+-    ESP_LOGE(TAG, "Run on host:");
+-    ESP_LOGE(TAG, "  ./scripts/provision.sh --port <serial-port>");
++    ESP_LOGE(TAG, "  Run the EspHub zclaw provisioning script over USB serial.");
+     ESP_LOGE(TAG, "Then restart the board.");
+     ESP_LOGE(TAG, "");
+ }
+@@ -136,14 +75,6 @@ void app_main(void)
+     ESP_ERROR_CHECK(memory_init());
+     ESP_ERROR_CHECK(http_gate_init());
+
+-    // 2. Initialize OTA (check for pending rollback)
+-    ota_init();
+-
+-    // 3. Check factory reset button
+-#if !CONFIG_ZCLAW_EMULATOR_MODE
+-    check_factory_reset();
+-#endif
+-
+     // 4. Boot loop protection
+ #if !CONFIG_ZCLAW_EMULATOR_MODE
+     int boot_count = boot_guard_get_persisted_count();
+@@ -157,7 +88,7 @@ void app_main(void)
+         ESP_LOGE(TAG, "");
+         ESP_LOGE(TAG, "========================================");
+         ESP_LOGE(TAG, "  SAFE MODE - Too many boot failures");
+-        ESP_LOGE(TAG, "  Hold BOOT button for factory reset");
++        ESP_LOGE(TAG, "  Use /factory-reset confirm over USB serial");
+         ESP_LOGE(TAG, "========================================");
+         ESP_LOGE(TAG, "");
+         s_safe_mode = true;
+@@ -201,7 +132,7 @@ void app_main(void)
+     }
+ #else
+
+-    bool device_configured = device_is_configured();
++    bool device_configured = local_admin_wifi_is_configured();
+     local_admin_set_device_configured(device_configured);
+
+     // 5. Initialize LLM client for local serial commands
+@@ -257,12 +188,12 @@ void app_main(void)
+             ESP_LOGE(TAG, "");
+             ESP_LOGE(TAG, "========================================");
+             ESP_LOGE(TAG, "  SAFE MODE - Too many boot failures");
+-            ESP_LOGE(TAG, "  Hold BOOT button for factory reset");
++            ESP_LOGE(TAG, "  Use /factory-reset confirm over USB serial");
+             ESP_LOGE(TAG, "========================================");
+             ESP_LOGE(TAG, "");
+             ESP_LOGE(TAG, "Recovery options:");
+-            ESP_LOGE(TAG, "  1) Hold BOOT for factory reset");
+-            ESP_LOGE(TAG, "  2) Reflash firmware and reprovision");
++            ESP_LOGE(TAG, "  1) Run /factory-reset confirm over USB serial");
++            ESP_LOGE(TAG, "  2) Reprovision via USB serial");
+             ESP_LOGE(TAG, "");
+             channel_write("\r\nSAFE MODE - local serial commands remain available.\r\n"
+                           "Try /gpio, /diag, /reboot, /wifi, /bootcount, /factory-reset, /help, or /settings.\r\n\r\n");
+diff --git a/main/memory.c b/main/memory.c
+index 787a487..2ac3ae4 100644
+--- a/main/memory.c
++++ b/main/memory.c
+@@ -4,8 +4,7 @@
+ #include "nvs_flash.h"
+ #include "nvs.h"
+ #include "esp_log.h"
+-#include "esp_flash_encrypt.h"
+-#include "esp_partition.h"
++#include "esphub_provision.h"
+
+ static const char *TAG = "memory";
+
+@@ -17,74 +16,9 @@ static const char *log_value_for_key(const char *key, const char *value)
+     return value ? value : "";
+ }
+
+-static esp_err_t init_encrypted_nvs(void)
+-{
+-    const esp_partition_t *nvs_key_part = esp_partition_find_first(
+-        ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS_KEYS, NULL);
+-
+-    if (!nvs_key_part) {
+-        ESP_LOGW(TAG, "NVS keys partition not found, using unencrypted NVS");
+-        return ESP_ERR_NOT_FOUND;
+-    }
+-
+-    nvs_sec_cfg_t nvs_sec_cfg;
+-    esp_err_t err = nvs_flash_read_security_cfg(nvs_key_part, &nvs_sec_cfg);
+-
+-    if (err == ESP_ERR_NVS_KEYS_NOT_INITIALIZED) {
+-        ESP_LOGI(TAG, "Generating NVS encryption keys");
+-        err = nvs_flash_generate_keys(nvs_key_part, &nvs_sec_cfg);
+-        if (err != ESP_OK) {
+-            ESP_LOGE(TAG, "Failed to generate NVS keys: %s", esp_err_to_name(err));
+-            return err;
+-        }
+-    } else if (err != ESP_OK) {
+-        ESP_LOGE(TAG, "Failed to read NVS security cfg: %s", esp_err_to_name(err));
+-        return err;
+-    }
+-
+-    err = nvs_flash_secure_init(&nvs_sec_cfg);
+-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_LOGW(TAG, "Erasing NVS flash");
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        err = nvs_flash_secure_init(&nvs_sec_cfg);
+-    }
+-
+-    return err;
+-}
+-
+ esp_err_t memory_init(void)
+ {
+-    esp_err_t err;
+-
+-    // Check if flash encryption is enabled
+-    if (esp_flash_encryption_enabled()) {
+-        ESP_LOGI(TAG, "Flash encryption enabled, using encrypted NVS");
+-        err = init_encrypted_nvs();
+-        if (err == ESP_OK) {
+-            ESP_LOGI(TAG, "Encrypted NVS initialized");
+-            return ESP_OK;
+-        }
+-#if CONFIG_ZCLAW_ALLOW_UNENCRYPTED_NVS_FALLBACK
+-        // Optional development-only escape hatch. Keep disabled in normal builds.
+-        ESP_LOGW(TAG, "Encrypted NVS init failed, falling back to unencrypted (override enabled)");
+-#else
+-        ESP_LOGE(TAG, "Encrypted NVS init failed: %s", esp_err_to_name(err));
+-        ESP_LOGE(TAG, "Refusing unencrypted NVS fallback while flash encryption is active");
+-        return err != ESP_OK ? err : ESP_FAIL;
+-#endif
+-    }
+-
+-    // Standard unencrypted NVS init
+-    err = nvs_flash_init();
+-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+-        ESP_LOGW(TAG, "Erasing NVS flash");
+-        ESP_ERROR_CHECK(nvs_flash_erase());
+-        err = nvs_flash_init();
+-    }
+-    if (err == ESP_OK) {
+-        ESP_LOGI(TAG, "NVS initialized");
+-    }
+-    return err;
++    return nvs_flash_init();
+ }
+
+ esp_err_t memory_set(const char *key, const char *value)
+@@ -118,6 +52,14 @@ esp_err_t memory_set(const char *key, const char *value)
+
+ bool memory_get(const char *key, char *value, size_t max_len)
+ {
++    bool configured_value = false;
++    if (esphub_provision_get(key, value, max_len, &configured_value)) {
++        return true;
++    }
++    if (configured_value) {
++        return false;
++    }
++
+     nvs_handle_t handle;
+     esp_err_t err;
+
+@@ -164,12 +106,27 @@ esp_err_t memory_delete(const char *key)
+
+ esp_err_t memory_factory_reset(void)
+ {
+-    esp_err_t err = nvs_flash_erase();
+-    if (err != ESP_OK) {
+-        ESP_LOGE(TAG, "Factory reset erase failed: %s", esp_err_to_name(err));
+-        return err;
++    const char *const namespaces[] = {
++        NVS_NAMESPACE, NVS_NAMESPACE_CRON, NVS_NAMESPACE_TOOLS, NVS_NAMESPACE_CONFIG
++    };
++
++    for (size_t i = 0; i < sizeof(namespaces) / sizeof(namespaces[0]); i++) {
++        nvs_handle_t handle;
++        esp_err_t err = nvs_open(namespaces[i], NVS_READWRITE, &handle);
++        if (err != ESP_OK) {
++            return err;
++        }
++
++        err = nvs_erase_all(handle);
++        if (err == ESP_OK) {
++            err = nvs_commit(handle);
++        }
++        nvs_close(handle);
++        if (err != ESP_OK) {
++            return err;
++        }
+     }
+
+-    ESP_LOGW(TAG, "Factory reset: erased NVS storage");
++    ESP_LOGW(TAG, "Factory reset: erased zclaw settings");
+     return ESP_OK;
+ }
+diff --git a/scripts/provision.sh b/scripts/provision.sh
+index 63e7464..4cb20a5 100755
+--- a/scripts/provision.sh
++++ b/scripts/provision.sh
+@@ -261,7 +261,7 @@ check_wifi_credentials() {
+     echo "  SSID: $WIFI_SSID"
+
+     if [ -n "$WIFI_PASS" ]; then
+-        echo "  Password: $WIFI_PASS"
++        echo "  Password: (provided)"
+
+         if ! validate_wifi_password_length; then
+             return 1
+@@ -951,7 +951,7 @@ if [ "$PRINT_DETECTED_SSID" = true ]; then
+     exit 0
+ fi
+
+-source_idf_env || exit 1
++
+
+ if [ -z "$PORT" ]; then
+     select_serial_port || true
+@@ -1049,7 +1049,7 @@ if [ "$BACKEND" != "ollama" ] && [ -z "$API_KEY" ]; then
+         echo "Error: --api-key is required with --yes"
+         exit 1
+     fi
+-    read -r -p "LLM API key (input is visible): " API_KEY
++    read -r -s -p "LLM API key: " API_KEY; echo
+ fi
+
+ if [ "$BACKEND" != "ollama" ] && [ -z "$API_KEY" ]; then
+@@ -1112,7 +1112,7 @@ if [ "$VERIFY_API_KEY" = true ]; then
+                         echo "Valid API URL is required."
+                     fi
+                 else
+-                    read -r -p "LLM API key (input is visible): " API_KEY
++                    read -r -s -p "LLM API key: " API_KEY; echo
+                     if [ -z "$API_KEY" ]; then
+                         echo "API key is required."
+                     fi
+@@ -1175,23 +1175,8 @@ if [ -n "$TG_TOKEN" ] && [ -z "$TG_CHAT_IDS" ]; then
+     echo "Warning: Telegram token set without chat ID allowlist; incoming messages will be ignored."
+ fi
+
+-NVS_GEN="$IDF_PATH/components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py"
+-PARTTOOL="$IDF_PATH/components/partition_table/parttool.py"
+-
+-if [ ! -f "$NVS_GEN" ]; then
+-    echo "Error: nvs_partition_gen.py not found at $NVS_GEN"
+-    exit 1
+-fi
+-if [ ! -f "$PARTTOOL" ]; then
+-    echo "Error: parttool.py not found at $PARTTOOL"
+-    exit 1
+-fi
+-
+-tmpdir="$(mktemp -d 2>/dev/null || mktemp -d -t zclaw-provision)"
+-csv_file="$tmpdir/nvs.csv"
+-nvs_bin="$tmpdir/nvs.bin"
+-trap 'rm -rf "$tmpdir"' EXIT
+-
++# The EspHub port writes only its own configuration through the running app.
++# Pass the CSV on stdin, keeping credentials out of command arguments.
+ {
+     echo "key,type,encoding,value"
+     echo "zclaw,namespace,,"
+@@ -1200,49 +1185,12 @@ trap 'rm -rf "$tmpdir"' EXIT
+     printf "llm_backend,data,string,%s\n" "$(csv_escape "$BACKEND")"
+     printf "api_key,data,string,%s\n" "$(csv_escape "$API_KEY")"
+     printf "llm_model,data,string,%s\n" "$(csv_escape "$MODEL")"
+-    if [ -n "$API_URL" ]; then
+-        printf "llm_api_url,data,string,%s\n" "$(csv_escape "$API_URL")"
+-    fi
+-
+-    if [ -n "$TG_TOKEN" ]; then
+-        printf "tg_token,data,string,%s\n" "$(csv_escape "$TG_TOKEN")"
+-    fi
++    printf "llm_api_url,data,string,%s\n" "$(csv_escape "$API_URL")"
++    printf "tg_token,data,string,%s\n" "$(csv_escape "$TG_TOKEN")"
++    printf "tg_chat_ids,data,string,%s\n" "$(csv_escape "$TG_CHAT_IDS")"
+     if [ -n "$TG_CHAT_IDS" ]; then
+-        PRIMARY_TG_CHAT_ID="$(first_telegram_chat_id "$TG_CHAT_IDS")"
+-        printf "tg_chat_id,data,string,%s\n" "$(csv_escape "$PRIMARY_TG_CHAT_ID")"
+-        printf "tg_chat_ids,data,string,%s\n" "$(csv_escape "$TG_CHAT_IDS")"
++        printf "tg_chat_id,data,string,%s\n" "$(csv_escape "$(first_telegram_chat_id "$TG_CHAT_IDS")")"
+     fi
+-} > "$csv_file"
++} | python3 "${ESPHUB_ZCLAW_PROVISION_HELPER:?Use the EspHub zclaw provisioning wrapper}" "$PORT"
+
+-echo "Generating NVS credential image..."
+-python "$NVS_GEN" generate "$csv_file" "$nvs_bin" 0x4000
+-
+-echo "Writing credentials to NVS on $PORT..."
+-EFUSE_SUMMARY="$(espefuse.py --port "$PORT" summary 2>/dev/null || true)"
+-PARTTOOL_ARGS=(python "$PARTTOOL" --port "$PORT")
+-if flash_encryption_enabled "$EFUSE_SUMMARY"; then
+-    PARTTOOL_ARGS+=(--esptool-write-args encrypt)
+-fi
+-PARTTOOL_ARGS+=(write_partition --partition-name nvs --input "$nvs_bin")
+-"${PARTTOOL_ARGS[@]}"
+-
+-echo ""
+-echo "Provisioning complete."
+-echo "  WiFi SSID: $WIFI_SSID"
+-echo "  WiFi password: ${WIFI_PASS:-<empty>}"
+-echo "  Backend:   $BACKEND"
+-echo "  Model:     $MODEL"
+-if [ -n "$API_URL" ]; then
+-    echo "  API URL:   $API_URL"
+-fi
+-echo ""
+-echo "Next steps:"
+-echo "  1) Board reset is automatic after provisioning"
+-echo "     If it does not boot, reset or power-cycle manually"
+-echo "  2) Run ./scripts/monitor.sh $PORT"
+-echo "  3) Wait for WiFi connected + Ready logs"
+-echo "     Look for startup marker:"
+-echo "       I (...) main: ========================================"
+-echo "       I (...) main:   Ready! Free heap: <bytes> bytes"
+-echo "       I (...) main: ========================================"
+-echo "  4) Run ./scripts/web-relay.sh and send a test message to confirm end-to-end chat"
++echo "Provisioning complete. Restart zclaw (or enter /reboot) to load the new settings."
