@@ -1,7 +1,7 @@
 {
   "id": "aa8e7f9a-ec73-4482-a6b5-3936707f35bb",
   "name": "zclaw",
-  "description": "An LLM assistant for Seeed Studio XIAO ESP32-C3 with USB serial and optional Telegram, GPIO tools, schedules, and persistent memory.",
+  "description": "EspHub port of tnm/zclaw (commit e3ad2712) for Seeed Studio XIAO ESP32-C3. An LLM assistant for Seeed Studio XIAO ESP32-C3 with USB serial and optional Telegram, GPIO tools, schedules, and persistent memory.",
   "boards": [
     "seeed-studio/xiao-esp32-c3"
   ],
