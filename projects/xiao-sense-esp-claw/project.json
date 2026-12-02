@@ -1,13 +1,24 @@
 {
-  "id": "5f8a5460-42b7-426f-8933-a3b26031b78f",
+  "id": "9751e181-7bbe-4375-8503-5376f27a37de",
   "name": "ESP-Claw Edge Agent",
   "description": "EspHub port of espressif/esp-claw (commit 50072775) for Seeed Studio XIAO ESP32-S3 Sense. Espressif’s ESP-Claw edge agent for XIAO ESP32-S3 Sense, with local setup, camera and microphone support.",
-  "boards": ["seeed-studio/xiao-esp32-s3-sense"],
+  "boards": [
+    "seeed-studio/xiao-esp32-s3-sense"
+  ],
   "upstream": "https://github.com/espressif/esp-claw/tree/50072775cfa20d7ce25a9b27591d9d7c8b9dbab5/application/edge_agent",
   "images": [
-    {"file": "images/cover.png", "is_cover": true},
-    {"file": "images/setup-messaging.png"}
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/setup-messaging.png"
+    }
   ],
-  "tags": ["camera", "interactive"],
-  "author_id": "espressif"
+  "tags": [
+    "camera",
+    "interactive"
+  ],
+  "author_id": "espressif",
+  "sync_metadata": false
 }
