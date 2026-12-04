@@ -16,10 +16,11 @@ EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32** series
 
 Partition tables: 4 MB boards use `common/partitions/4mb.csv` (a 1.875 MiB application slot that fills the flash after the two 1 MiB EspHub Launcher slots, with no default LittleFS partition); 8 MB and 16 MB boards use `8mb.csv` and `16mb.csv` (a 4 MiB or 8 MiB application slot followed by a LittleFS `data` partition).
 
-## Projects (3)
+## Projects (4)
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
+| `xiao-blink` | [XIAO Blink Web](projects/xiao-blink) | XIAO ESP32-C5, C6, S3, S3 Plus, S3 Sense, S3 & Wio-SX1262 Kit | [f9131082-10a2-4936-bd31-9f250416536c](https://esphub.ai/projects/f9131082-10a2-4936-bd31-9f250416536c) |
 | `xiao-lorahub` | [XIAO LoRaWAN Gateway](projects/xiao-lorahub) | XIAO ESP32-S3 & Wio-SX1262 Kit | [e3394463-b7c5-410a-ae32-84ad69ddc299](https://esphub.ai/projects/e3394463-b7c5-410a-ae32-84ad69ddc299) |
 | `xiao-sense-esp-claw` | [ESP-Claw Edge Agent](projects/xiao-sense-esp-claw) | XIAO ESP32-S3 Sense | [9751e181-7bbe-4375-8503-5376f27a37de](https://esphub.ai/projects/9751e181-7bbe-4375-8503-5376f27a37de) |
 | `zclaw` | [zclaw](projects/zclaw) | XIAO ESP32-C3 | [aa8e7f9a-ec73-4482-a6b5-3936707f35bb](https://esphub.ai/projects/aa8e7f9a-ec73-4482-a6b5-3936707f35bb) |

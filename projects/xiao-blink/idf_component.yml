@@ -1,0 +1,3 @@
+dependencies:
+  xiao_blink_app:
+    path: "${EH_PROJECT_DIR}/xiao_blink_app"

@@ -1,0 +1,23 @@
+{
+  "id": "f9131082-10a2-4936-bd31-9f250416536c",
+  "name": "XIAO Blink Web",
+  "description": "Blink the onboard yellow USER LED on Seeed Studio XIAO ESP32 boards (ESP32-C5, C6, S3, S3 Plus, S3 Sense, and S3 Wio-SX1262 Kit). Press the BOOT button to toggle between blinking and solid on, or control the LED from the built-in Web UI over LAN and EspHub Tunnel.",
+  "boards": [
+    "seeed-studio/xiao-esp32-c5",
+    "seeed-studio/xiao-esp32-c6",
+    "seeed-studio/xiao-esp32-s3",
+    "seeed-studio/xiao-esp32-s3-plus",
+    "seeed-studio/xiao-esp32-s3-sense",
+    "seeed-studio/xiao-esp32-s3-wio-sx1262-kit"
+  ],
+  "author_id": "esphub",
+  "tags": [
+    "interactive"
+  ],
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    }
+  ]
+}
