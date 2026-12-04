@@ -51,6 +51,7 @@ test("repository passes full manifest and entrypoint validation", async () => {
   const { sdk, projects } = await validateRepo();
   assert.match(sdk.tag, /^v\d+\.\d+\.\d+/);
   const expectedSlugs = [
+    "xiao-blink",
     "xiao-lorahub",
     "xiao-sense-esp-claw",
     "zclaw",

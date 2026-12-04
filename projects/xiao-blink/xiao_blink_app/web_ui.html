@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>XIAO Blink Web</title>
+  <style>
+    :root {
+      --bg: #0f1216;
+      --card: #171c22;
+      --border: #262e38;
+      --text: #eef2f6;
+      --muted: #8b97a8;
+      --amber: #f5b82e;
+      --amber-glow: rgba(245, 184, 46, 0.55);
+      --accent-bg: rgba(245, 184, 46, 0.14);
+      --danger: #e05a5a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #18202a 0%, var(--bg) 62%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.ok {
+      color: #6ee7b7;
+      border-color: rgba(110, 231, 183, 0.35);
+      background: rgba(110, 231, 183, 0.08);
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      border-radius: 14px;
+      background: #11151b;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .led {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #332c1e;
+      border: 2px solid #4d422a;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+      transition: background 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .led.lit {
+      background: radial-gradient(circle at 35% 35%, #fff3b0 0%, var(--amber) 55%, #c9860a 100%);
+      border-color: #fde68a;
+      box-shadow: 0 0 28px var(--amber-glow), 0 0 64px rgba(245, 184, 46, 0.25);
+    }
+    @keyframes blinkPulse {
+      0%, 49% {
+        background: radial-gradient(circle at 35% 35%, #fff3b0 0%, var(--amber) 55%, #c9860a 100%);
+        border-color: #fde68a;
+        box-shadow: 0 0 28px var(--amber-glow), 0 0 64px rgba(245, 184, 46, 0.25);
+      }
+      50%, 100% {
+        background: #332c1e;
+        border-color: #4d422a;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+      }
+    }
+    .led.blinking {
+      animation: blinkPulse var(--blink-cycle, 1000ms) infinite;
+    }
+    .mode-label {
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .hint {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1d232b;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.12s, border-color 0.12s, transform 0.06s;
+    }
+    button:hover { background: #242b35; }
+    button:active { transform: translateY(1px); }
+    button.active {
+      background: var(--accent-bg);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+    .toggle-btn {
+      width: 100%;
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #161209;
+      margin-bottom: 14px;
+    }
+    .toggle-btn:hover { background: #f8c54c; }
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .speed-row span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .speeds {
+      display: flex;
+      gap: 6px;
+    }
+    .speeds button {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .meta-item {
+      background: #12161c;
+      border: 1px solid #202730;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .meta-item .k {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .meta-item .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .boot-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-color: rgba(224, 90, 90, 0.4);
+      color: #fca5a5;
+      background: rgba(224, 90, 90, 0.08);
+    }
+    .boot-btn:hover { background: rgba(224, 90, 90, 0.16); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="top">
+      <div>
+        <h1>XIAO Blink Web</h1>
+        <p class="sub" id="board">Seeed Studio XIAO</p>
+      </div>
+      <span class="pill" id="link-pill">Connecting…</span>
+    </header>
+
+    <section class="stage">
+      <div class="led blinking" id="led"></div>
+      <div class="mode-label" id="mode-label">Blinking · 500 ms</div>
+      <div class="hint" id="hint">Press onboard BOOT button to toggle Blink / Solid On</div>
+    </section>
+
+    <div class="modes">
+      <button id="btn-blink" onclick="setMode('blink')">Blink</button>
+      <button id="btn-solid" onclick="setMode('solid')">Solid On</button>
+      <button id="btn-off" onclick="setMode('off')">Off</button>
+    </div>
+
+    <button class="toggle-btn" onclick="toggleMode()">Toggle Blink / Solid (BOOT)</button>
+
+    <div class="speed-row">
+      <span>Blink Interval</span>
+      <div class="speeds">
+        <button id="spd-200" onclick="setPeriod(200)">200 ms</button>
+        <button id="spd-500" onclick="setPeriod(500)">500 ms</button>
+        <button id="spd-1000" onclick="setPeriod(1000)">1000 ms</button>
+      </div>
+    </div>
+
+    <section class="meta">
+      <div class="meta-item"><span class="k">USER LED / BOOT</span><span class="v" id="gpios">—</span></div>
+      <div class="meta-item"><span class="k">BOOT Presses</span><span class="v" id="presses">0</span></div>
+      <div class="meta-item"><span class="k">LAN IP</span><span class="v" id="ip">—</span></div>
+      <div class="meta-item"><span class="k">EspHub Tunnel</span><span class="v" id="tunnel">—</span></div>
+    </section>
+
+    <footer class="foot">
+      <span id="status-msg">Synced</span>
+      <button class="boot-btn" onclick="enterBootloader()">Return to Bootloader</button>
+    </footer>
+  </main>
+
+  <script>
+    let current = null;
+
+    function render(s) {
+      current = s;
+      const led = document.getElementById("led");
+      led.classList.remove("lit", "blinking");
+      led.style.setProperty("--blink-cycle", (s.period_ms * 2) + "ms");
+
+      const label = document.getElementById("mode-label");
+      if (s.mode === "blink") {
+        led.classList.add("blinking");
+        label.textContent = "Blinking · " + s.period_ms + " ms";
+      } else if (s.mode === "solid") {
+        led.classList.add("lit");
+        label.textContent = "Solid On";
+      } else {
+        label.textContent = "Off";
+      }
+
+      document.getElementById("btn-blink").classList.toggle("active", s.mode === "blink");
+      document.getElementById("btn-solid").classList.toggle("active", s.mode === "solid");
+      document.getElementById("btn-off").classList.toggle("active", s.mode === "off");
+
+      [200, 500, 1000].forEach((ms) => {
+        document.getElementById("spd-" + ms).classList.toggle("active", s.period_ms === ms);
+      });
+
+      document.getElementById("board").textContent = s.board + " (" + s.soc.toUpperCase() + ")";
+      document.getElementById("gpios").textContent = "GPIO" + s.led_gpio + " / GPIO" + s.button_gpio;
+      document.getElementById("presses").textContent = String(s.press_count);
+      document.getElementById("ip").textContent = s.ip || "—";
+      document.getElementById("tunnel").textContent = s.tunnel ? (s.tunnel_active ? "Active" : "Ready") : "LAN only";
+
+      const pill = document.getElementById("link-pill");
+      pill.textContent = s.hub_connected ? "Hub Online" : "LAN Online";
+      pill.classList.add("ok");
+      document.getElementById("status-msg").textContent = "Uptime " + s.uptime_s + "s";
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        render(await res.json());
+      } catch (err) {
+        const pill = document.getElementById("link-pill");
+        pill.textContent = "Offline";
+        pill.classList.remove("ok");
+      }
+    }
+
+    async function setMode(mode) {
+      const res = await fetch("/api/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode }),
+      });
+      if (res.ok) render(await res.json());
+    }
+
+    async function toggleMode() {
+      const res = await fetch("/api/toggle", { method: "POST" });
+      if (res.ok) render(await res.json());
+    }
+
+    async function setPeriod(period_ms) {
+      const res = await fetch("/api/mode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "blink", period_ms }),
+      });
+      if (res.ok) render(await res.json());
+    }
+
+    async function enterBootloader() {
+      if (!confirm("Restart board into EspHub Bootloader for OTA?")) return;
+      document.getElementById("status-msg").textContent = "Entering Bootloader…";
+      await fetch("/api/bootloader", { method: "POST" });
+    }
+
+    fetchStatus();
+    setInterval(fetchStatus, 1500);
+  </script>
+</body>
+</html>
