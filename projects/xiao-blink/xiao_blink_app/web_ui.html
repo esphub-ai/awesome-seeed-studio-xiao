@@ -341,8 +341,12 @@
       await fetch("/api/bootloader", { method: "POST" });
     }
 
-    fetchStatus();
-    setInterval(fetchStatus, 1500);
+    let pollTimer = null;
+    async function pollLoop() {
+      await fetchStatus();
+      pollTimer = setTimeout(pollLoop, 1500);
+    }
+    pollLoop();
   </script>
 </body>
 </html>
