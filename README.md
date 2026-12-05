@@ -2,6 +2,15 @@
 
 EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32** series (`seeed-studio/xiao-esp32-s3`, `seeed-studio/xiao-esp32-s3-plus`, `seeed-studio/xiao-esp32-s3-sense`, `seeed-studio/xiao-esp32-s3-wio-sx1262-kit`, `seeed-studio/xiao-esp32-c3`, `seeed-studio/xiao-esp32-c5`, `seeed-studio/xiao-esp32-c6`).
 
+## On EspHub
+
+[EspHub](https://esphub.ai) gives coding agents such as Claude Code, Codex, and Cursor MCP tools to build, wirelessly OTA-flash, roll back, and remotely access ESP32 boards. The projects in this repository are published to the EspHub catalog and can be installed over the air.
+
+- **Board pages:** [Seeed Studio XIAO ESP32-S3](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3) · [Seeed Studio XIAO ESP32-S3 Plus](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-plus) · [Seeed Studio XIAO ESP32-S3 Sense](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-sense) · [Seeed Studio XIAO ESP32-S3 & Wio-SX1262 Kit](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-wio-sx1262-kit) · [Seeed Studio XIAO ESP32-C3](https://esphub.ai/boards/seeed-studio/xiao-esp32-c3) · [Seeed Studio XIAO ESP32-C5](https://esphub.ai/boards/seeed-studio/xiao-esp32-c5) · [Seeed Studio XIAO ESP32-C6](https://esphub.ai/boards/seeed-studio/xiao-esp32-c6)
+- **Project pages:** [XIAO Blink Web](https://esphub.ai/projects/xiao-blink-web) · [XIAO LoRaWAN Gateway](https://esphub.ai/projects/xiao-lorawan-gateway) · [zclaw](https://esphub.ai/projects/zclaw) · [ESP-Claw Edge Agent](https://esphub.ai/projects/esp-claw-edge-agent)
+- **Compare:** [ESP32 camera boards](https://esphub.ai/boards/best/esp32-camera) · [Wi-Fi 6 / Thread / Zigbee boards](https://esphub.ai/boards/best/esp32-wifi6-thread)
+- **Browse:** [All Seeed Studio boards](https://esphub.ai/boards/seeed-studio) · [All ESP32 boards](https://esphub.ai/boards) · [All projects](https://esphub.ai/projects)
+
 ## Supported Boards
 
 | Board ID | Model | SoC | Flash | PSRAM |
