@@ -1,0 +1,3 @@
+dependencies:
+  fingertype:
+    path: "${EH_PROJECT_DIR}/fingertype"

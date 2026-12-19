@@ -1,0 +1,27 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "battery.c"
+        "fp_zw111.c"
+        "store.c"
+        "ble_keyboard.c"
+        "web_ui.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        eh_agent
+        esp_http_server
+        esp_netif
+        esp_wifi
+        esp_timer
+        esp_event
+        esp_adc
+        driver
+        lwip
+        esp_hw_support
+        esp_driver_usb_serial_jtag
+        bt
+        esp_hid
+        nvs_flash
+        json
+        mbedtls
+)
