@@ -1,0 +1,19 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-05T09:47:15+0800",
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "9.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/968fac57-3dab-5b32-ab19-001ebc110849",
+            "violations": []
+        }
+    ],
+    "source": "fingertype-xiao.kicad_sch"
+}
