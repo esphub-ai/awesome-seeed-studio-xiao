@@ -1,0 +1,12 @@
+{
+  "id": "280044e6-1fe4-49b3-bd0f-93ae2287f347",
+  "name": "Fingertype XIAO",
+  "description": "Turn a Seeed Studio XIAO ESP32-S3 and an external HLK-ZW111 fingerprint reader into a Bluetooth LE keyboard. Enroll a finger with four touches in the Chinese web UI, then use it to verify a match, lock a Mac or type a saved account password. Includes touch wake, a 15-second idle timer and optional battery monitoring. Requires the wiring in the README and a Bluetooth host for keyboard actions. Start with verification only. The keyboard types into whichever field has focus, and a physical flash reader can access the stored key.",
+  "boards": ["seeed-studio/xiao-esp32-s3"],
+  "author_id": "esphub",
+  "tags": ["interactive"],
+  "images": [
+    { "file": "images/cover.png", "is_cover": true },
+    { "file": "images/enrollment.png" }
+  ]
+}

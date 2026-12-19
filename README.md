@@ -7,7 +7,7 @@ EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32** series
 [EspHub](https://esphub.ai) gives coding agents such as Claude Code, Codex, and Cursor MCP tools to build, wirelessly OTA-flash, roll back, and remotely access ESP32 boards. The projects in this repository are published to the EspHub catalog and can be installed over the air.
 
 - **Board pages:** [Seeed Studio XIAO ESP32-S3](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3) · [Seeed Studio XIAO ESP32-S3 Plus](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-plus) · [Seeed Studio XIAO ESP32-S3 Sense](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-sense) · [Seeed Studio XIAO ESP32-S3 & Wio-SX1262 Kit](https://esphub.ai/boards/seeed-studio/xiao-esp32-s3-wio-sx1262-kit) · [Seeed Studio XIAO ESP32-C3](https://esphub.ai/boards/seeed-studio/xiao-esp32-c3) · [Seeed Studio XIAO ESP32-C5](https://esphub.ai/boards/seeed-studio/xiao-esp32-c5) · [Seeed Studio XIAO ESP32-C6](https://esphub.ai/boards/seeed-studio/xiao-esp32-c6)
-- **Project pages:** [XIAO Blink Web](https://esphub.ai/projects/xiao-blink-web) · [XIAO LoRaWAN Gateway](https://esphub.ai/projects/xiao-lorawan-gateway) · [zclaw](https://esphub.ai/projects/zclaw) · [ESP-Claw Edge Agent](https://esphub.ai/projects/esp-claw-edge-agent)
+- **Project pages:** [Fingertype XIAO](https://esphub.ai/projects/fingertype-xiao) · [XIAO Blink Web](https://esphub.ai/projects/xiao-blink-web) · [XIAO LoRaWAN Gateway](https://esphub.ai/projects/xiao-lorawan-gateway) · [zclaw](https://esphub.ai/projects/zclaw) · [ESP-Claw Edge Agent](https://esphub.ai/projects/esp-claw-edge-agent)
 - **Compare:** [ESP32 camera boards](https://esphub.ai/boards/best/esp32-camera) · [Wi-Fi 6 / Thread / Zigbee boards](https://esphub.ai/boards/best/esp32-wifi6-thread)
 - **Browse:** [All Seeed Studio boards](https://esphub.ai/boards/seeed-studio) · [All ESP32 boards](https://esphub.ai/boards) · [All projects](https://esphub.ai/projects)
 
@@ -25,10 +25,11 @@ EspHub projects and firmware examples for the **Seeed Studio XIAO ESP32** series
 
 Partition tables: 4 MB boards use `common/partitions/4mb.csv` (a 1.875 MiB application slot that fills the flash after the two 1 MiB EspHub Launcher slots, with no default LittleFS partition); 8 MB and 16 MB boards use `8mb.csv` and `16mb.csv` (a 4 MiB or 8 MiB application slot followed by a LittleFS `data` partition).
 
-## Projects (4)
+## Projects (5)
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
+| `fingertype-xiao` | [Fingertype XIAO](projects/fingertype-xiao) | XIAO ESP32-S3 + HLK-ZW111 | [280044e6-1fe4-49b3-bd0f-93ae2287f347](https://esphub.ai/projects/280044e6-1fe4-49b3-bd0f-93ae2287f347) |
 | `xiao-blink` | [XIAO Blink Web](projects/xiao-blink) | XIAO ESP32-C5, C6, S3, S3 Plus, S3 Sense, S3 & Wio-SX1262 Kit | [f9131082-10a2-4936-bd31-9f250416536c](https://esphub.ai/projects/f9131082-10a2-4936-bd31-9f250416536c) |
 | `xiao-lorahub` | [XIAO LoRaWAN Gateway](projects/xiao-lorahub) | XIAO ESP32-S3 & Wio-SX1262 Kit | [e3394463-b7c5-410a-ae32-84ad69ddc299](https://esphub.ai/projects/e3394463-b7c5-410a-ae32-84ad69ddc299) |
 | `xiao-sense-esp-claw` | [ESP-Claw Edge Agent](projects/xiao-sense-esp-claw) | XIAO ESP32-S3 Sense | [9751e181-7bbe-4375-8503-5376f27a37de](https://esphub.ai/projects/9751e181-7bbe-4375-8503-5376f27a37de) |
