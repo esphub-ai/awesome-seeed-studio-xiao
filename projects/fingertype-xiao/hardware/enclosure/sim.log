@@ -1,0 +1,20 @@
+old keeper overlap mm3 19.020958842594975
+1 insert module 76 poses 0 intersections
+2 insert pad 51 poses 0 intersections
+3 cover insert 71 poses 0 intersections
+4 pass plug 61 poses 0 intersections
+4b pass already plugged 71 poses 0 intersections
+LiPo 81 poses 0 intersections
+Bridge 81 poses 0 intersections
+PCB 81 poses 0 intersections
+X 81 poses 0 intersections
+drop knob at stop -1 81 poses 0 intersections
+drop knob at stop 1 81 poses 0 intersections
+probe stroke (-1, -0.2) 85 poses 0 intersections
+probe stroke (-1, 0.0) 85 poses 0 intersections
+probe stroke (-1, 0.2) 85 poses 0 intersections
+probe stroke (1, -0.2) 85 poses 0 intersections
+probe stroke (1, 0.0) 85 poses 0 intersections
+probe stroke (1, 0.2) 85 poses 0 intersections
+USB plug 41 poses 0 intersections
+errors 0

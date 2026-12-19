@@ -1,0 +1,94 @@
+(footprint "BAT_Pads_1x02_P2.54mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J**"
+		(at 1.27 -1.6 0)
+		(layer "F.Fab")
+		(uuid "1694340b-81bc-4c7f-b8cc-d4f19dece6dd")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BAT_Pads_1x02_P2.54mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "ac6ccb9b-889b-4e19-bcb6-a604cffb65dc")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a7967af3-5479-4804-b754-9e282ff6f35f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "807add3c-35e8-4d49-be93-d98929ba8fb2")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files)
+	(fp_rect
+		(start -1.1 -1.1)
+		(end 3.64 1.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b60fbe6e-9204-4257-a951-7b2f65f93cdf")
+	)
+	(fp_rect
+		(start -1 -1)
+		(end 3.54 1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e1aa81e9-7dd3-4a37-88ed-52bc7c933d7e")
+	)
+	(pad "1" thru_hole roundrect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "a2a2024d-6ae2-4385-855d-534278a10bb6")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ec1006cd-4a0a-4aa9-9ad1-d8708e0fec01")
+	)
+	(embedded_fonts no)
+)

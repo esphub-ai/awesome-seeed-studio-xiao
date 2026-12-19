@@ -1,0 +1,25 @@
+Group,Item,Qty per unit,Specification,Selection and use,LCSC,Project file
+Electronics,Carrier,1,"Fingertype XIAO v1, 20 × 34.2 mm, two-layer 1.6 mm FR-4",Fabricate from the Gerbers,,hardware/pcb
+Electronics,U1,1,"Seeed Studio XIAO ESP32-S3, 8 MB flash",Standard module without pin headers,,
+Electronics,Antenna,1,2.4 GHz adhesive FPC antenna with U.FL lead,Use the XIAO kit antenna,,
+Electronics,Reader,1,Hi-Link HLK-ZW111 round fingerprint module,Check the sensor dimensions before printing,,
+Electronics,J3 harness,1,Six-wire sensor cable with sensor-end plug,Use the kit cable. Solder the free ends to the rear pads,,
+Electronics,J1 battery,1,"Protected 603040 LiPo, 1S, 3.7 V, nominal 600 mAh, with leads",Battery build only. Measured pack including protection board 41.78 × 29.53 × 5.56 mm,,
+Electronics,"R1, R2",2,"200 kΩ ±1%, 0603, UNI-ROYAL 0603WAF2003T5E",Battery divider,C25811,
+Electronics,R3,1,"10 kΩ ±1%, 0603, UNI-ROYAL 0603WAF1002T5E",Gate pull-up,C25804,
+Electronics,C1,1,"100 nF, 50 V, X7R, 0603, Yageo CC0603KRX7R9BB104",ADC filter,C14663,
+Electronics,C2,1,"10 µF, 10 V, X5R, 0603, Samsung CL10A106KP8NNNC",3.3 V decoupling,C19702,
+Electronics,Q1,1,"AO3401A P-channel MOSFET, SOT-23",Switches the reader supply,C15127,
+Electronics,SW1,1,Shou Han MSK12C02 right-angle SPDT slide switch,Original 50 mA part. May be overloaded. Resolve current rating before battery use,C431540,
+Electronics,J2,1,"JST SM06B-SRSS-TB(LF)(SN), 6 positions, 1 mm pitch",Optional socket build only. Omit for J3,C160405,
+Electronics,J2 harness,1,"6-position, 1 mm pitch cable, pin 1 to pin 1",Socket build only. Replaces the J3 harness,,
+Mechanical parts and supplies,Tray,1,Tray.stl,R6.3 base with four support posts,,hardware/enclosure/Print/Tray.stl
+Mechanical parts and supplies,Lid,1,Lid.stl,R6.3 face shell with integral hooks,,hardware/enclosure/Print/Lid.stl
+Mechanical parts and supplies,Bridge,1,Bridge.stl,Supports the PCB above the cell,,hardware/enclosure/Print/Bridge.stl
+Mechanical parts and supplies,Keeper,1,Keeper-R6.1.stl,Standard R6.3 sensor retainer,,hardware/enclosure/Print/Keeper-R6.1.stl
+Mechanical parts and supplies,Alternate keeper,1,Keeper-tight.stl,Optional replacement for loose sensor hooks,,hardware/enclosure/Options/Keeper-tight.stl
+Mechanical parts and supplies,Shim,0–1,"Insulating ring, OD 18.72, ID 16.60 mm",Optional soft pad or one printed shim to suit the measured gap,,hardware/enclosure/Options/Shims.stl
+Mechanical parts and supplies,Fasteners,4,"M2 × 8 mm self-tapping screws for plastic, head Ø ≤ 3.9 mm",Secure the shells after checking the fit,,
+Mechanical parts and supplies,Insulation,1 set,"Thin electrical insulation under the board, about 0.2 mm available",Cover exposed joints. Leave clearance above the pouch,,
+Mechanical parts and supplies,Filament,1 set,PLA for the four printed parts,"About 25 g of solid geometry at 1.24 g/cm³, plus supports and tests",,
+Mechanical parts and supplies,Assembly supplies,As needed,"Electronics solder, flux and thin insulating tape",Use tape to secure the lead routing,,
